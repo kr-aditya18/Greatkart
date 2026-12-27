@@ -1,5 +1,10 @@
 from django.conf import settings
 
+def site_url(request):
+    return {
+        'SITE_URL': settings.SITE_URL
+    }
+
 
 def site(request):
     """Store-wide settings the templates need (name, currency, delivery, returns)."""

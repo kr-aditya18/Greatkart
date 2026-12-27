@@ -1,4 +1,6 @@
 import io
+import shutil
+import tempfile
 from datetime import timedelta
 from decimal import Decimal
 
@@ -141,6 +143,10 @@ class StaffAccessTests(TestCase):
         self.assertEqual(r.status_code, 302)
 
 
+TMP_MEDIA = tempfile.mkdtemp()
+
+
+@override_settings(MEDIA_ROOT=TMP_MEDIA)
 class StaffConsoleTests(TestCase):
     def setUp(self):
         self.staff = make_staff()
@@ -240,6 +246,7 @@ class StaffConsoleTests(TestCase):
         self.assertFalse(ReviewRating.objects.exists())
 
 
+@override_settings(MEDIA_ROOT=TMP_MEDIA)
 class ReviewPhotoTests(TestCase):
     def setUp(self):
         cat = Category.objects.create(category_name='Jeans', slug='jeans')
@@ -276,3 +283,7 @@ class SeedCommandTests(TestCase):
         self.assertEqual(ReviewRating.objects.filter(product__product_name='Slim Selvedge Jean').count(), 3)
         call_command('seed_catalog', '--no-images', verbosity=0)
         self.assertEqual(Product.objects.count(), first)
+
+
+def tearDownModule():
+    shutil.rmtree(TMP_MEDIA, ignore_errors=True)
