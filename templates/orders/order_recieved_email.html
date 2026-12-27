@@ -5,5 +5,7 @@ Hi {{user.first_name}},
 YOUR ORDER HAS BEEN RECIEVED
 
 Order Number: {{order.order_number}}
+{% if order.discount %}Coupon {{order.coupon_code}}: -{{order.discount}}
+{% endif %}Total paid: {{order.order_total}}
 
 {% endautoescape %}

@@ -8,6 +8,10 @@ import json
 from store.models import Product
 from django.core.mail import EmailMessage
 from django.template.loader import render_to_string
+from django.db.models import F
+from django.contrib import messages
+from coupons.models import Coupon
+from coupons.utils import cart_totals, SESSION_KEY as COUPON_SESSION_KEY
 
 
 def payments(request):
@@ -27,6 +31,11 @@ def payments(request):
     order.payment = payment
     order.is_ordered = True
     order.save()
+
+    # Count the coupon use and clear it from the session
+    if order.coupon_code:
+        Coupon.objects.filter(code__iexact=order.coupon_code).update(used_count=F('used_count') + 1)
+    request.session.pop(COUPON_SESSION_KEY, None)
 
     # Move the cart items to Order Product table
     cart_items = CartItem.objects.filter(user=request.user)
@@ -88,8 +97,11 @@ def place_order(request, total=0, quantity=0,):
     for cart_item in cart_items:
         total += (cart_item.product.price * cart_item.quantity)
         quantity += cart_item.quantity
-    tax = (2 * total)/100
-    grand_total = total + tax
+    totals = cart_totals(request, total)
+    tax = totals['tax']
+    grand_total = totals['grand_total']
+    discount = totals['discount']
+    coupon = totals['coupon']
 
     if request.method == 'POST':
         form = OrderForm(request.POST)
@@ -109,6 +121,8 @@ def place_order(request, total=0, quantity=0,):
             data.order_note = form.cleaned_data['order_note']
             data.order_total = grand_total
             data.tax = tax
+            data.discount = discount
+            data.coupon_code = coupon.code if coupon else ''
             data.ip = request.META.get('REMOTE_ADDR')
             data.save()
             # Generate order number
@@ -127,9 +141,13 @@ def place_order(request, total=0, quantity=0,):
                 'cart_items': cart_items,
                 'total': total,
                 'tax': tax,
+                'discount': discount,
+                'coupon': coupon,
                 'grand_total': grand_total,
             }
             return render(request, 'orders/payments.html', context)
+        messages.error(request, 'Please check the details you entered.')
+        return redirect('checkout')
     else:
         return redirect('checkout')
 
