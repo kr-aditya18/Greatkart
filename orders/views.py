@@ -3,7 +3,12 @@ from django.http import HttpResponse, JsonResponse
 from carts.models import CartItem
 from .forms import OrderForm
 import datetime
-from .models import Order, Payment, OrderProduct
+from django.conf import settings
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404
+from django.views.decorators.http import require_POST
+from greatkart.currency import to_usd
+from .models import Order, Payment, OrderProduct, ReturnRequest, refund_amount_for
 import json
 from store.models import Product
 from django.core.mail import EmailMessage
@@ -24,6 +29,7 @@ def payments(request):
         payment_id = body['transID'],
         payment_method = body['payment_method'],
         amount_paid = order.order_total,
+        amount_usd = str(to_usd(order.order_total)),
         status = body['status'],
     )
     payment.save()
@@ -144,6 +150,7 @@ def place_order(request, total=0, quantity=0,):
                 'discount': discount,
                 'coupon': coupon,
                 'grand_total': grand_total,
+                'paypal_amount': str(to_usd(grand_total)),
             }
             return render(request, 'orders/payments.html', context)
         messages.error(request, 'Please check the details you entered.')
@@ -177,3 +184,26 @@ def order_complete(request):
         return render(request, 'orders/order_complete.html', context)
     except (Payment.DoesNotExist, Order.DoesNotExist):
         return redirect('home')
+
+
+@login_required(login_url='login')
+@require_POST
+def request_return(request, orderproduct_id):
+    """A customer asks to return one delivered item, inside the return window."""
+    item = get_object_or_404(OrderProduct, id=orderproduct_id, user=request.user)
+    order = item.order
+    back = redirect('order_detail', order_id=order.order_number)
+    reason = request.POST.get('reason', '').strip()[:200]
+    if not order.can_return():
+        messages.error(request, f'Returns are open for {settings.RETURN_WINDOW_DAYS} days after delivery.')
+        return back
+    if len(reason) < 3:
+        messages.error(request, 'Please tell us why you are returning this item.')
+        return back
+    if ReturnRequest.objects.filter(order_product=item).exclude(status='Rejected').exists():
+        messages.info(request, 'A return for this item is already open.')
+        return back
+    ReturnRequest.objects.create(order=order, order_product=item, user=request.user, reason=reason,
+                                 refund_amount=refund_amount_for(item))
+    messages.success(request, 'Return requested. We will email you the pickup details.')
+    return back

@@ -27,6 +27,7 @@ urlpatterns = [
     path('accounts/', include('accounts.urls')),
     path('orders/', include('orders.urls')),
     path('coupons/', include('coupons.urls')),
+    path('staff/', include('staff.urls')),
 ]
 
 # Media files (only works because EB uses Nginx)

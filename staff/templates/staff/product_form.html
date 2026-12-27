@@ -1,0 +1,12 @@
+{% extends 'staff/base.html' %}{% block title %}{% if product %}Edit product{% else %}Add product{% endif %}{% endblock %}
+{% block body %}<h1>{% if product %}Edit product{% else %}Add product{% endif %}</h1>
+<form method="post" enctype="multipart/form-data" class="panel" style="margin-top:18px;max-width:780px">{% csrf_token %}
+{% if form.non_field_errors %}<p class="err">{{ form.non_field_errors }}</p>{% endif %}
+<div class="field">{{ form.product_name.label_tag }}{{ form.product_name }}{{ form.product_name.errors }}</div>
+<div class="grid2"><div class="field">{{ form.category.label_tag }}{{ form.category }}{{ form.category.errors }}</div><div class="field">{{ form.price.label_tag }}{{ form.price }}{{ form.price.errors }}</div>
+<div class="field">{{ form.colours.label_tag }}{{ form.colours }}<span class="help">{{ form.colours.help_text }}</span></div><div class="field">{{ form.sizes.label_tag }}{{ form.sizes }}<span class="help">{{ form.sizes.help_text }}</span></div>
+<div class="field">{{ form.stock.label_tag }}{{ form.stock }}{{ form.stock.errors }}</div><div class="field"><label>{{ form.is_available }} {{ form.is_available.label }}</label></div></div>
+<div class="field">{{ form.description.label_tag }}{{ form.description }}{{ form.description.errors }}</div>
+<div class="field">{{ form.images.label_tag }}{{ form.images }}{{ form.images.errors }}</div>
+<div class="field">{{ form.gallery.label_tag }}{{ form.gallery }}<span class="help">Pick several photos at once. They appear in the product gallery.</span>{{ form.gallery.errors }}</div>
+<div class="row" style="justify-content:flex-end"><a class="btn" href="{% url 'staff_products' %}">Cancel</a><button class="btn pri">Save product</button></div></form>{% endblock %}

@@ -145,7 +145,7 @@
     return cookieValue;
 }
 
-	var amount = "{{ grand_total }}"
+	var amount = "{{ paypal_amount }}"  // PayPal takes US dollars, not rupees
 	var url = "{% url 'payments' %}"
 	var csrftoken = getCookie('csrftoken');
 	var orderID = "{{order.order_number}}"

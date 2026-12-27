@@ -78,6 +78,15 @@ class ReviewRating(models.Model):
         return self.subject
 
 
+class ReviewImage(models.Model):
+    review = models.ForeignKey(ReviewRating, on_delete=models.CASCADE, related_name='images')
+    image = models.ImageField(upload_to='photos/reviews', max_length=255)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'Photo for review {self.review_id}'
+
+
 class ProductGallery(models.Model):
     product = models.ForeignKey(Product, default=None, on_delete=models.CASCADE)
     image = models.ImageField(upload_to='store/products', max_length=255)

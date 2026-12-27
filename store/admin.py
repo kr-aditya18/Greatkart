@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Product, Variation, ReviewRating, ProductGallery, Wishlist
+from .models import Product, Variation, ReviewRating, ReviewImage, ProductGallery, Wishlist
 import admin_thumbnails
 
 @admin_thumbnails.thumbnail('image')
@@ -19,7 +19,16 @@ class VariationAdmin(admin.ModelAdmin):
 
 admin.site.register(Product, ProductAdmin)
 admin.site.register(Variation, VariationAdmin)
-admin.site.register(ReviewRating)
+class ReviewImageInline(admin.TabularInline):
+    model = ReviewImage
+    extra = 0
+
+class ReviewRatingAdmin(admin.ModelAdmin):
+    list_display = ('product', 'user', 'rating', 'subject', 'status', 'created_at')
+    list_filter = ('status', 'rating')
+    inlines = [ReviewImageInline]
+
+admin.site.register(ReviewRating, ReviewRatingAdmin)
 admin.site.register(ProductGallery)
 
 class WishlistAdmin(admin.ModelAdmin):

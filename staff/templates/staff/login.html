@@ -1,0 +1,7 @@
+{% extends 'staff/base.html' %}{% block title %}Staff sign in{% endblock %}
+{% block shell %}<div class="auth"><div class="logo">{{ SITE_NAME }}<i></i></div><h1>Staff sign in</h1>
+<p class="muted" style="margin-bottom:20px">For the team that manages products, deliveries, returns and reviews.</p>
+<form method="post" class="panel">{% csrf_token %}{% if error %}<p class="err" style="margin-bottom:12px">{{ error }}</p>{% endif %}
+<div class="field"><label for="email">Staff email</label><input id="email" name="email" type="email" required autocomplete="username"></div>
+<div class="field"><label for="password">Password</label><input id="password" name="password" type="password" required autocomplete="current-password"></div>
+<button class="btn pri" style="width:100%">Sign in to console</button></form></div>{% endblock %}

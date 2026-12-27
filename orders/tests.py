@@ -85,3 +85,15 @@ class PlaceOrderTests(TestCase):
         CartItem.objects.create(user=self.user, product=self.product, quantity=1)
         r = self.client.post(reverse('apply_coupon'), {'code': 'SAVE10'}, follow=True)
         self.assertIn('already used', ' '.join(str(m) for m in r.context['messages']))
+
+
+class PayPalUsdTests(TestCase):
+    def test_paypal_amount_is_the_rupee_total_in_dollars(self):
+        cat = Category.objects.create(category_name='Jeans', slug='jeans')
+        product = make_product('Jeans One', 8800, cat, stock=10)
+        user = make_user()
+        self.client.force_login(user)
+        CartItem.objects.create(user=user, product=product, quantity=1)
+        r = self.client.post(reverse('place_order'), FORM)
+        self.assertEqual(r.context['grand_total'], 8976)
+        self.assertEqual(r.context['paypal_amount'], '102.00')

@@ -1,5 +1,6 @@
 from django.shortcuts import render, get_object_or_404, redirect
-from .models import Product, ReviewRating, ProductGallery, Variation, Wishlist
+from django.contrib.auth.decorators import login_required
+from .models import Product, ReviewRating, ReviewImage, ProductGallery, Variation, Wishlist
 from category.models import Category
 from carts.models import CartItem
 from django.db.models import Q, Avg, F
@@ -160,28 +161,59 @@ def search(request):
     return render(request, 'store/store.html', context)
 
 
-def submit_review(request, product_id):
-    url = request.META.get('HTTP_REFERER')
-    if request.method == 'POST':
+MAX_REVIEW_PHOTOS = 4
+MAX_REVIEW_PHOTO_BYTES = 3 * 1024 * 1024
+
+
+def _valid_review_photos(files):
+    """Keep up to four real images under 3 MB. Anything else is dropped."""
+    good = []
+    for f in files[:MAX_REVIEW_PHOTOS]:
+        if f.size > MAX_REVIEW_PHOTO_BYTES or not (f.content_type or '').startswith('image/'):
+            continue
         try:
-            reviews = ReviewRating.objects.get(user__id=request.user.id, product__id=product_id)
-            form = ReviewForm(request.POST, instance=reviews)
-            form.save()
-            messages.success(request, 'Thank you! Your review has been updated.')
-            return redirect(url)
-        except ReviewRating.DoesNotExist:
-            form = ReviewForm(request.POST)
-            if form.is_valid():
-                data = ReviewRating()
-                data.subject = form.cleaned_data['subject']
-                data.rating = form.cleaned_data['rating']
-                data.review = form.cleaned_data['review']
-                data.ip = request.META.get('REMOTE_ADDR')
-                data.product_id = product_id
-                data.user_id = request.user.id
-                data.save()
-                messages.success(request, 'Thank you! Your review has been submitted.')
-                return redirect(url)
+            from PIL import Image
+            Image.open(f).verify()
+            f.seek(0)
+        except Exception:
+            continue
+        good.append(f)
+    return good
+
+
+@login_required(login_url='login')
+def submit_review(request, product_id):
+    url = request.META.get('HTTP_REFERER') or reverse('store')
+    if request.method != 'POST':
+        return redirect(url)
+    if not OrderProduct.objects.filter(user=request.user, product_id=product_id, ordered=True).exists():
+        messages.error(request, 'Only customers who bought this piece can review it.')
+        return redirect(url)
+    try:
+        review = ReviewRating.objects.get(user__id=request.user.id, product__id=product_id)
+        form = ReviewForm(request.POST, instance=review)
+        updated = True
+    except ReviewRating.DoesNotExist:
+        review = None
+        form = ReviewForm(request.POST)
+        updated = False
+    if not form.is_valid():
+        messages.error(request, 'Please add a star rating and a few words.')
+        return redirect(url)
+    if review is None:
+        review = form.save(commit=False)
+        review.ip = request.META.get('REMOTE_ADDR', '')
+        review.product_id = product_id
+        review.user_id = request.user.id
+    review.save()
+    photos = _valid_review_photos(request.FILES.getlist('images'))
+    for f in photos:
+        ReviewImage.objects.create(review=review, image=f)
+    skipped = len(request.FILES.getlist('images')) - len(photos)
+    messages.success(request, 'Thank you! Your review has been ' + ('updated.' if updated else 'submitted.'))
+    if skipped > 0:
+        messages.warning(request, 'Some photos were skipped. Use up to 4 images under 3 MB.')
+    return redirect(url)
 
 
 def _wants_json(request):
