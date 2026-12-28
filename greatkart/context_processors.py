@@ -14,4 +14,5 @@ def site(request):
         'FREE_DELIVERY_ABOVE': settings.FREE_DELIVERY_ABOVE,
         'RETURN_WINDOW_DAYS': settings.RETURN_WINDOW_DAYS,
         'INR_PER_USD': settings.INR_PER_USD,
+        'DEMO_MODE': settings.DEMO_MODE,
     }

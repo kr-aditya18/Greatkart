@@ -1,0 +1,5 @@
+{% load money %}<div class="bill"><span>Subtotal</span><span>{{ total|inr }}</span></div>
+{% if discount %}<div class="bill disc"><span>Coupon {{ coupon.code }}</span><span>-{{ discount|inr }}</span></div>{% endif %}
+<div class="bill"><span>Tax (2%)</span><span>{{ tax|inr }}</span></div>
+<div class="bill"><span>Delivery</span><span>Free</span></div>
+<div class="bill tot"><span>Total</span><span>{{ grand_total|inr }}</span></div>

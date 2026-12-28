@@ -1,51 +1,14 @@
 {% extends 'base.html' %}
-
-
+{% block title %}Dashboard | {{ SITE_NAME }}{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
 {% block content %}
-
-<section class="section-conten padding-y bg">
-
-{% include 'includes/alerts.html' %}
-<div class="container">
-	<div class="row">
-	{% include 'includes/dashboard_sidebar.html' %}
-	<main class="col-md-9">
-		<article class="card">
-		<header class="card-header">
-			<strong class="d-inline-block mr-3">Logged in as:</strong>
-			<span>{{user.full_name}}</span>
-		</header>
-		<div class="card-body">
-			<div class="row">
-
-			<div class="col-md-6">
-				<div class="card" style="text-align:center;">
-					<div class="card-body">
-						<h5 class="card-title">Total Orders</h5>
-						<h4>{{orders_count}}</h4>
-						<a href="{% url 'my_orders' %}">View Orders</a>
-					</div>
-				</div>
-			</div>
-			<div class="col-md-6">
-				<div class="card" style="text-align:center;">
-					<div class="card-body">
-						<img src="{{userprofile.profile_picture.url}}" alt="User Profile Picture" width="50" height="50" style="border-radius:50%;">
-						<p class="mb-0">{{user.email}}</p>
-						<p>{{user.phone_number}}</p>
-					</div>
-				</div>
-			</div>
-
-			</div> <!-- row.// -->
-		</div> <!-- card-body .// -->
-
-		</article> <!-- order-group.// -->
-	</main>
-</div> <!-- row.// -->
+<div class="wrap"><div class="acct">
+{% include 'includes/dashboard_sidebar.html' %}
+<section>
+<h1 class="t3">Hello, {{ user.first_name }}</h1>
+<div class="grid g2" style="margin-top:22px">
+<div class="panel stat"><b>{{ orders_count }}</b><p class="muted">Orders placed</p><p style="margin-top:10px"><a class="link" href="{% url 'my_orders' %}">View orders</a></p></div>
+<div class="panel"><div class="row">{% if userprofile.profile_picture %}<span class="av"><img src="{{ userprofile.profile_picture.url }}" alt="Your profile picture"></span>{% else %}<span class="av" aria-hidden="true">{{ user.first_name|first|upper }}</span>{% endif %}<div style="min-width:0"><p class="b">{{ user.full_name }}</p><p class="sm muted" style="overflow-wrap:anywhere">{{ user.email }}</p><p class="sm muted">{{ user.phone_number }}</p></div></div><p style="margin-top:14px"><a class="link" href="{% url 'edit_profile' %}">Edit profile</a></p></div>
 </div>
-
-
-</section>
-
+</section></div></div>
 {% endblock %}

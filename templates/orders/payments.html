@@ -1,132 +1,30 @@
 {% extends 'base.html' %}
-{% load static %}
-
+{% load money %}
+{% block title %}Payment | {{ SITE_NAME }}{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
 {% block content %}
-
-
-<section class="section-content padding-y bg">
-	<div class="container">
-
-		<!-- ============================ COMPONENT 1 ================================= -->
-		<h4 class="text-center mb-20">Review Your Order and Make Payment</h4>
-		<div class="row">
-
-			<aside class="col-lg-8">
-				<div class="card">
-					<h5 class="card-header">Billing Address</h5>
-					<div class="card-body">
-						<p class="card-text mb-0">{{order.full_name}}</p>
-						<p class="card-text mb-0">{{order.full_address}}</p>
-						<p class="card-text mb-0">{{order.city}}, {{order.state}}</p>
-						<p class="card-text mb-0">{{order.country}}</p>
-						<p class="card-text mb-0">{{order.email}}</p>
-						<p class="card-text mb-0">{{order.phone}}</p>
-						{% if order.order_note %}
-						<b>Order Note: </b> {{order.order_note}}
-						{% endif %}
-
-
-					</div>
-				</div>
-				<div class="card">
-					<h5 class="card-header">Payment Method</h5>
-					<div class="card-body">
-						<p class="card-text">PayPal</p>
-
-					</div>
-				</div>
-				<div class="card">
-					<h5 class="card-header">Review Products</h5>
-					<div class="card-body">
-						<table class="table table-borderless table-shopping-cart">
-							<thead class="text-muted">
-								<tr class="small text-uppercase">
-									<th scope="col">Product</th>
-									<th scope="col" width="120">Quantity</th>
-									<th scope="col" width="120">Price</th>
-
-								</tr>
-							</thead>
-							<tbody>
-
-								{% for cart_item in cart_items %}
-								<tr>
-									<td>
-										<figure class="itemside align-items-center">
-											<div class="aside"><img src="{{ cart_item.product.images.url }}" class="img-sm"></div>
-											<figcaption class="info">
-												<a href="{{ cart_item.product.get_url }}" class="title text-dark">{{ cart_item.product.product_name }}</a>
-												<p class="text-muted small">
-													{% if cart_item.variations.all %}
-													{% for item in cart_item.variations.all %}
-													{{ item.variation_category | capfirst }} : {{ item.variation_value | capfirst }} <br>
-													{% endfor %}
-													{% endif %}
-												</p>
-											</figcaption>
-										</figure>
-									</td>
-									<td>
-										<!-- col.// -->
-										<label for="">{{cart_item.quantity}}</label>
-									</td>
-									<td>
-										<div class="price-wrap">
-											<var class="price">$ {{ cart_item.sub_total }}</var>
-											<small class="text-muted"> $ {{ cart_item.product.price }} each </small>
-										</div> <!-- price-wrap .// -->
-									</td>
-
-								</tr>
-								{% endfor %}
-
-							</tbody>
-						</table>
-
-					</div>
-				</div>
-
-			</aside> <!-- col.// -->
-			<aside class="col-lg-4">
-
-				<div class="card">
-					<div class="card-body">
-						<dl class="dlist-align">
-							<dt>Total price:</dt>
-							<dd class="text-right">$ {{total}}</dd>
-						</dl>
-						<dl class="dlist-align">
-							<dt>Tax:</dt>
-							<dd class="text-right"> $ {{tax}}</dd>
-						</dl>
-						<dl class="dlist-align">
-							<dt>Grand Total:</dt>
-							<dd class="text-right text-dark b"><strong>$ {{grand_total}}</strong></dd>
-						</dl>
-						<hr>
-						<p class="text-center mb-3">
-							<img src="{% static './images/misc/payments.png' %}" height="26">
-						</p>
-
-
-						<div id="paypal-button-container">
-							<!-- PayPal Button Will Load -->
-						</div>
-
-					</div> <!-- card-body.// -->
-				</div> <!-- card.// -->
-
-			</aside> <!-- col.// -->
-
-
-		</div> <!-- row.// -->
-
-		<!-- ============================ COMPONENT 1 END .// ================================= -->
-
-	</div> <!-- container .//  -->
-</section>
-<!-- ========================= SECTION CONTENT END// ========================= -->
-
+<div class="wrap">
+<div class="page-h"><h1>Review and pay</h1></div>
+<div class="steps" aria-label="Checkout steps"><span class="done"><i>&#10003;</i>Cart</span><span class="done"><i>&#10003;</i>Delivery details</span><span class="on"><i>3</i>Payment</span></div>
+<div class="cartg">
+  <div class="stack">
+    <section class="panel addr"><h2>Delivering to</h2>
+      <p class="b">{{ order.full_name }}</p><p>{{ order.full_address }}</p><p>{{ order.city }}, {{ order.state }}, {{ order.country }}</p><p class="muted">{{ order.email }} &middot; {{ order.phone }}</p>
+      {% if order.order_note %}<p style="margin-top:10px"><b>Note:</b> {{ order.order_note }}</p>{% endif %}
+    </section>
+    <section class="panel"><h2>Items</h2>
+      {% for cart_item in cart_items %}<div class="line sm-l"><span class="im">{% if cart_item.product.images %}<img src="{{ cart_item.product.images.url }}" alt="" loading="lazy">{% else %}<span class="ph">{{ cart_item.product.product_name|first|upper }}</span>{% endif %}</span><div><a class="nm b" href="{{ cart_item.product.get_url }}">{{ cart_item.product.product_name }}</a><p class="sm muted">{% for item in cart_item.variations.all %}{{ item.variation_category|capfirst }}: {{ item.variation_value|capfirst }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if cart_item.variations.all %} &middot; {% endif %}Qty {{ cart_item.quantity }}</p></div><b>{{ cart_item.sub_total|inr }}</b></div>{% endfor %}
+    </section>
+  </div>
+  <aside class="panel sticky" aria-label="Payment">
+    <h2>Pay with PayPal</h2>
+    <div style="margin-top:10px">{% include 'includes/summary.html' %}</div>
+    <div class="conv"><p class="sm">PayPal does not accept Indian rupees, so this order is charged in US dollars at &#8377;{{ INR_PER_USD }} per $1.</p><div class="bill"><b>You will be charged</b><b>${{ paypal_amount }} USD</b></div></div>
+    {% if DEMO_MODE %}<p class="warn"><b>This is a demo store.</b> We do not accept real money. Pay only with a PayPal sandbox test account. Real cards and real PayPal balances will not work.</p>{% endif %}
+    <div id="paypal-button-container" class="paybox"></div>
+  </aside>
+</div>
+</div>
 <script>
 
 	function getCookie(name) {
@@ -203,5 +101,4 @@
 
 	}).render('#paypal-button-container');
 </script>
-
 {% endblock %}

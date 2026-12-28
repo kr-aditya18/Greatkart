@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block title %}Page not found | {{ SITE_NAME }}{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block content %}
+<div class="wrap notfound"><h1>404</h1><p class="muted">We could not find that page. It may have moved or sold out.</p><p style="margin-top:20px"><a class="btn pri" href="{% url 'store' %}">Back to the store</a></p></div>
+{% endblock %}

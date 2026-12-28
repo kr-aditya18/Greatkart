@@ -212,3 +212,5 @@ FREE_DELIVERY_ABOVE = int(os.environ.get("FREE_DELIVERY_ABOVE", "15000"))
 
 # Set REQUIRE_EMAIL_VERIFICATION=0 if your host cannot send email (accounts are then active at once).
 REQUIRE_EMAIL_VERIFICATION = os.environ.get("REQUIRE_EMAIL_VERIFICATION", "1") != "0"
+# Show the "demo store, no real money" bar and PayPal sandbox warning. Set DEMO_MODE=0 when going live.
+DEMO_MODE = os.environ.get("DEMO_MODE", "1") != "0"

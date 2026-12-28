@@ -1,189 +1,88 @@
 {% extends 'base.html' %}
-{% load static %}
-
+{% load static money %}
+{% block title %}{{ single_product.product_name }} | {{ single_product.category.category_name }} | {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}{% if single_product.description %}{{ single_product.description|truncatechars:155 }}{% else %}Buy {{ single_product.product_name }} at {{ SITE_NAME }} for {{ single_product.price|inr }}.{% endif %}{% endblock %}
+{% block og_type %}product{% endblock %}
+{% block og_title %}{{ single_product.product_name }} | {{ SITE_NAME }}{% endblock %}
+{% block og_description %}{{ single_product.description|truncatechars:155|default:single_product.product_name }}{% endblock %}
+{% block og_image %}{% if single_product.images %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ single_product.images.url }}">{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block extra_head %}{% with avg=single_product.averageReview count=single_product.countReview %}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Product","name":"{{ single_product.product_name|escapejs }}",{% if single_product.images %}"image":["{{ request.scheme }}://{{ request.get_host }}{{ single_product.images.url|escapejs }}"],{% endif %}"description":"{{ single_product.description|default:single_product.product_name|escapejs }}","sku":"{{ single_product.slug|escapejs }}","category":"{{ single_product.category.category_name|escapejs }}","offers":{"@type":"Offer","url":"{{ request.scheme }}://{{ request.get_host }}{{ request.path|escapejs }}","priceCurrency":"INR","price":"{{ single_product.price }}","availability":"https://schema.org/{% if single_product.stock > 0 %}InStock{% else %}OutOfStock{% endif %}"}{% if count > 0 %},"aggregateRating":{"@type":"AggregateRating","ratingValue":"{{ avg|stringformat:'.1f' }}","reviewCount":"{{ count }}"}{% endif %}}
+</script>{% endwith %}{% endblock %}
 {% block content %}
+{% with avg=single_product.averageReview count=single_product.countReview gcount=product_gallery|length %}
+<div class="wrap"><div class="pd">
+  <div class="gal" id="gal">
+    {% if single_product.images %}<div class="vmode" id="vmode" role="group" aria-label="Viewer mode"><button type="button" data-vmode="slide" class="on" aria-pressed="true">Swipe</button><button type="button" data-vmode="3d" aria-pressed="false">3D</button></div>{% endif %}
+    <div class="vsl">
+      <div class="slider" id="slider" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Photos of {{ single_product.product_name }}. Swipe sideways, or use the arrow keys.">
+        {% if single_product.images %}<div class="sl-i" id="gslide-main" data-label="Full view"><img src="{{ single_product.images.url }}" alt="{{ single_product.product_name }}" draggable="false"></div>{% endif %}
+        {% for g in product_gallery %}<div class="sl-i" id="gslide-g{{ g.id }}" data-label="Photo {% if single_product.images %}{{ forloop.counter|add:1 }}{% else %}{{ forloop.counter }}{% endif %}"><img src="{{ g.image.url }}" alt="{{ single_product.product_name }}, photo {% if single_product.images %}{{ forloop.counter|add:1 }}{% else %}{{ forloop.counter }}{% endif %}" draggable="false" loading="lazy"></div>{% endfor %}
+        {% if not single_product.images and not product_gallery %}<div class="sl-i" data-label="No photo yet"><span class="ph" role="img" aria-label="{{ single_product.product_name }}, photo coming soon">{{ single_product.product_name|first|upper }}</span></div>{% endif %}
+      </div>
+      {% if gcount > 1 or gcount == 1 and single_product.images %}
+      <span class="lab" id="lab3" aria-live="polite">Full view</span><span class="cnt" id="cnt3">1 / {% if single_product.images %}{{ gcount|add:1 }}{% else %}{{ gcount }}{% endif %}</span>
+      <button type="button" class="nv p sa" data-sl="-1" aria-label="Previous photo">&lsaquo;</button><button type="button" class="nv n sa" data-sl="1" aria-label="Next photo">&rsaquo;</button>
+      <div class="dots" aria-hidden="true">{% if single_product.images %}<i class="on"></i>{% endif %}{% for g in product_gallery %}<i{% if forloop.first and not single_product.images %} class="on"{% endif %}></i>{% endfor %}</div>{% endif %}
+    </div>
+    {% if gcount > 1 or gcount == 1 and single_product.images %}<div class="th3" aria-label="Photos">
+      {% if single_product.images %}<a href="#gslide-main" data-face class="on" aria-label="Full view"><img src="{{ single_product.images.url }}" alt=""></a>{% endif %}
+      {% for g in product_gallery %}<a href="#gslide-g{{ g.id }}" data-face{% if forloop.first and not single_product.images %} class="on"{% endif %} aria-label="Photo {% if single_product.images %}{{ forloop.counter|add:1 }}{% else %}{{ forloop.counter }}{% endif %}"><img src="{{ g.image.url }}" alt="" loading="lazy"></a>{% endfor %}
+    </div>{% endif %}
+    {% if single_product.images %}<p class="xs muted note3" id="note3">Swipe the photo to see the next one.</p>{% endif %}
+  </div>
 
-<section class="section-content padding-y bg">
-	<div class="container">
+  <div>
+    <nav class="crumb" aria-label="Breadcrumb"><a href="{% url 'home' %}">Home</a> / <a href="{{ single_product.category.get_url }}">{{ single_product.category.category_name }}</a> / <span>{{ single_product.product_name }}</span></nav>
+    <h1>{{ single_product.product_name }}</h1>
+    <div class="row" style="gap:8px">{% include 'includes/stars.html' with rating=avg %}<a class="muted sm" href="#reviews">{% if count %}{{ avg|floatformat:1 }} from {{ count }} review{{ count|pluralize }}{% else %}No reviews yet{% endif %}</a></div>
+    <p class="price" style="font-size:40px;margin:14px 0">{{ single_product.price|inr }}</p>
+    {% if single_product.description %}<p class="muted" style="max-width:52ch">{{ single_product.description|linebreaksbr }}</p>{% endif %}
+    <div class="seam"></div>
 
-		<!-- ============================ COMPONENT 1 ================================= -->
-		<div class="card">
-			<div class="row no-gutters">
-				<aside class="col-md-6">
-					<article class="gallery-wrap">
-						<div class="img-big-wrap mainImage">
-							<center><img src="{{ single_product.images.url }}"></center>
-						</div> <!-- img-big-wrap.// -->
+    <form id="addform" action="{% url 'add_cart' single_product.id %}" method="post" class="stack" style="gap:20px" data-busy>{% csrf_token %}
+      {% with colors=single_product.variation_set.colors sizes=single_product.variation_set.sizes %}
+      {% if colors %}<fieldset class="opt"><legend>Colour</legend><div class="chips">{% for i in colors %}<label><input class="sr" type="radio" name="color" value="{{ i.variation_value|lower }}" required><span class="chip">{{ i.variation_value|capfirst }}</span></label>{% endfor %}</div></fieldset>{% endif %}
+      {% if sizes %}<fieldset class="opt"><legend>Size</legend><div class="chips">{% for i in sizes %}<label><input class="sr" type="radio" name="size" value="{{ i.variation_value|lower }}" required><span class="chip">{{ i.variation_value|upper }}</span></label>{% endfor %}</div></fieldset>{% endif %}
+      {% endwith %}
+    </form>
+    <div class="row" style="margin-top:20px;flex-wrap:nowrap">
+      {% if single_product.stock <= 0 %}<button type="button" class="btn lg" style="flex:1" disabled>Out of stock</button>
+      {% else %}<button type="submit" form="addform" class="btn pri lg" id="add" style="flex:1;min-width:0">Add to cart</button>{% endif %}
+      <form method="post" action="{% url 'wishlist_toggle' single_product.id %}" data-wish>{% csrf_token %}<button type="submit" class="heart lg{% if single_product.id in wishlist_ids %} on{% endif %}" aria-pressed="{% if single_product.id in wishlist_ids %}true{% else %}false{% endif %}" aria-label="Save to wishlist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-8-4.7-8-10.6A4.4 4.4 0 0 1 12 7.4a4.4 4.4 0 0 1 8 2.5c0 5.9-8 10.6-8 10.6Z"/></svg></button></form>
+    </div>
+    <p class="stock-note {% if single_product.stock <= 0 %}bad{% elif single_product.stock <= 5 %}bad{% else %}ok{% endif %}" style="margin-top:10px">{% if single_product.stock <= 0 %}Out of stock. Save it to your wishlist and check back soon.{% elif single_product.stock <= 5 %}Only {{ single_product.stock }} left{% else %}In stock{% endif %}</p>
+    {% if in_cart %}<p class="sm muted" style="margin-top:6px">Already in your cart. <a class="link b" href="{% url 'cart' %}">View cart</a></p>{% endif %}
+    <ul class="sm muted" style="margin:18px 0 0;padding:0;list-style:none;display:grid;gap:4px"><li>Free delivery over {{ FREE_DELIVERY_ABOVE|inr }}</li><li>{{ RETURN_WINDOW_DAYS }}-day returns after delivery</li><li>Secure PayPal checkout</li></ul>
+  </div>
+</div>
 
-					</article> <!-- gallery-wrap .end// -->
-					<ul class="thumb">
-						<li>
-							<a href="{{ single_product.images.url }}" target="mainImage"><img src="{{ single_product.images.url }}" alt="Product Image"></a>
-							{% for i in product_gallery %}
-							<a href="{{i.image.url}}" target="mainImage"><img src="{{i.image.url}}" alt="Product Image"></a>
-							{% endfor %}
-						</li>
-					</ul>
-				</aside>
-				<main class="col-md-6 border-left">
+<section id="reviews" style="padding-bottom:64px;max-width:760px" aria-labelledby="reviews-h">
+  <div class="section-tabs"><h2 id="reviews-h">Reviews ({{ count }})</h2></div>
+  {% if reviews %}<div class="stack" style="gap:0">{% for review in reviews %}
+  <article class="review"><div class="row between"><b>{{ review.user.full_name }}</b><span class="muted xs">{{ review.updated_at|date:"j M Y" }}</span></div>
+    {% include 'includes/stars.html' with rating=review.rating %}
+    {% if review.subject %}<p class="b" style="margin-top:6px">{{ review.subject }}</p>{% endif %}{% if review.review %}<p class="muted">{{ review.review|linebreaksbr }}</p>{% endif %}
+    {% with photos=review.images.all %}{% if photos %}<div class="rphotos">{% for p in photos %}<a href="{{ p.image.url }}" target="_blank" rel="noopener"><img src="{{ p.image.url }}" alt="Photo from {{ review.user.first_name }}'s review" loading="lazy"></a>{% endfor %}</div>{% endif %}{% endwith %}
+  </article>{% endfor %}</div>
+  {% else %}<p class="muted">No reviews yet.</p>{% endif %}
 
-					<form action="{% url 'add_cart' single_product.id %}" method="POST">
-						{% csrf_token %}
-						<article class="content-body">
-
-							<h2 class="title">{{ single_product.product_name }}</h2>
-							<div class="rating-star">
-								<span>
-									<i class="fa fa-star{% if single_product.averageReview < 0.5 %}-o{% elif single_product.averageReview >= 0.5 and single_product.averageReview < 1 %}-half-o {% endif %}" aria-hidden="true"></i>
-									<i class="fa fa-star{% if single_product.averageReview < 1.5 %}-o{% elif single_product.averageReview >= 1.5 and single_product.averageReview < 2 %}-half-o {% endif %}" aria-hidden="true"></i>
-									<i class="fa fa-star{% if single_product.averageReview < 2.5 %}-o{% elif single_product.averageReview >= 2.5 and single_product.averageReview < 3 %}-half-o {% endif %}" aria-hidden="true"></i>
-									<i class="fa fa-star{% if single_product.averageReview < 3.5 %}-o{% elif single_product.averageReview >= 3.5 and single_product.averageReview < 4 %}-half-o {% endif %}" aria-hidden="true"></i>
-									<i class="fa fa-star{% if single_product.averageReview < 4.5 %}-o{% elif single_product.averageReview >= 4.5 and single_product.averageReview < 5 %}-half-o {% endif %}" aria-hidden="true"></i>
-	<span>{{single_product.countReview}} reviews</span>
-									</span>
-							</div>
-
-
-							<div class="mb-3">
-								<var class="price h4">$ {{single_product.price}}</var>
-							</div>
-
-							<p>{{ single_product.description }}</p>
-
-
-							<hr>
-							<div class="row">
-								<div class="item-option-select">
-									<h6>Choose Color</h6>
-									<select name="color" class="form-control" required>
-										<option value="" disabled selected>Select</option>
-										{% for i in single_product.variation_set.colors %}
-										<option value="{{ i.variation_value | lower }}">{{ i.variation_value | capfirst }}</option>
-										{% endfor %}
-									</select>
-								</div>
-							</div>
-							<div class="row">
-								<div class="item-option-select">
-									<h6>Select Size</h6>
-									<select name="size" class="form-control">
-										<option value="" disabled selected>Select</option>
-										{% for i in single_product.variation_set.sizes %}
-										<option value="{{ i.variation_value | lower }}">{{ i.variation_value | capfirst }}</option>
-										{% endfor %}
-									</select>
-								</div>
-							</div>
-							<hr>
-							{% if single_product.stock <= 0 %}
-							<h5 class="text-danger">Out of Stock</h5>
-							{% else %}
-							<button type="submit" class="btn  btn-primary"> <span class="text">Add to Cart</span> <i class="fas fa-shopping-cart"></i> </button>
-							{% endif %}
-						</article> <!-- product-info-aside .// -->
-					</form>
-				</main> <!-- col.// -->
-			</div> <!-- row.// -->
-		</div> <!-- card.// -->
-		<!-- ============================ COMPONENT 1 END .// ================================= -->
-
-		<br>
-
-		<div class="row">
-			<div class="col-md-9">
-
-
-
-				<form action="{% url 'submit_review' single_product.id %}" method="POST">
-					{% csrf_token %}
-					<h5>Write Your Review</h5>
-
-					<div>
-						<!-- Rating stars -->
-						<label>How do you rate this product?</label>
-						<br>
-						<div class="rate">
-							<input type="radio" name="rating" id="rating10" value="5" required /><label for="rating10" title="5"></label>
-							<input type="radio" name="rating" id="rating9" value="4.5" required /><label for="rating9" title="4.5" class="half"></label>
-							<input type="radio" name="rating" id="rating8" value="4" required /><label for="rating8" title="4"></label>
-							<input type="radio" name="rating" id="rating7" value="3.5" required /><label for="rating7" title="3.5" class="half"></label>
-							<input type="radio" name="rating" id="rating6" value="3" required /><label for="rating6" title="3"></label>
-							<input type="radio" name="rating" id="rating5" value="2.5" required /><label for="rating5" title="2.5" class="half"></label>
-							<input type="radio" name="rating" id="rating4" value="2" required /><label for="rating4" title="2"></label>
-							<input type="radio" name="rating" id="rating3" value="1.5" required /><label for="rating3" title="1.5" class="half"></label>
-							<input type="radio" name="rating" id="rating2" value="1" required /><label for="rating2" title="1"></label>
-							<input type="radio" name="rating" id="rating1" value="0.5" required /><label for="rating1" title="0.5" class="half"></label>
-						</div>
-<br>
-						Review Title:
-						<input type="text" class="form-control" name="subject">
-						<br>
-						Review:
-						<textarea name="review" rows="4" class="form-control"></textarea>
-						<br>
-						{% if user.is_authenticated %}
-							{% if orderproduct %}
-								<input type="submit" value="Submit Review" class="btn btn-primary">
-							{% else %}
-								<p>You must purchase this product to post a review.</p>
-							{% endif %}
-						{% else %}
-						<p>You must be logged in to post a review. <span><a href="{% url 'login' %}">Login now</a></span></p>
-						{% endif %}
-
-					</div>
-{% include 'includes/alerts.html' %}
-				</form>
-<br>
-<header class="section-heading">
-	<h3>Customer Reviews </h3>
-	<div class="rating-star">
-		<span>
-			<i class="fa fa-star{% if single_product.averageReview < 0.5 %}-o{% elif single_product.averageReview >= 0.5 and single_product.averageReview < 1 %}-half-o {% endif %}" aria-hidden="true"></i>
-			<i class="fa fa-star{% if single_product.averageReview < 1.5 %}-o{% elif single_product.averageReview >= 1.5 and single_product.averageReview < 2 %}-half-o {% endif %}" aria-hidden="true"></i>
-			<i class="fa fa-star{% if single_product.averageReview < 2.5 %}-o{% elif single_product.averageReview >= 2.5 and single_product.averageReview < 3 %}-half-o {% endif %}" aria-hidden="true"></i>
-			<i class="fa fa-star{% if single_product.averageReview < 3.5 %}-o{% elif single_product.averageReview >= 3.5 and single_product.averageReview < 4 %}-half-o {% endif %}" aria-hidden="true"></i>
-			<i class="fa fa-star{% if single_product.averageReview < 4.5 %}-o{% elif single_product.averageReview >= 4.5 and single_product.averageReview < 5 %}-half-o {% endif %}" aria-hidden="true"></i>
-	<span>{{single_product.countReview}} reviews</span>
-			</span>
-	</div>
-
-</header>
-
-{% for review in reviews %}
-				<article class="box mb-3">
-					<div class="icontext w-100">
-
-						<div class="text">
-							<span class="date text-muted float-md-right">{{review.updated_at}} </span>
-							<h6 class="mb-1">{{review.user.full_name}} </h6>
-							<div class="rating-star">
-								<span>
-									<i class="fa fa-star{% if review.rating == 0.5 %}-half-o{% elif review.rating < 1 %}-o {% endif %}" aria-hidden="true"></i>
-									<i class="fa fa-star{% if review.rating == 1.5 %}-half-o{% elif review.rating < 2 %}-o {% endif %}" aria-hidden="true"></i>
-									<i class="fa fa-star{% if review.rating == 2.5 %}-half-o{% elif review.rating < 3 %}-o {% endif %}" aria-hidden="true"></i>
-									<i class="fa fa-star{% if review.rating == 3.5 %}-half-o{% elif review.rating < 4 %}-o {% endif %}" aria-hidden="true"></i>
-									<i class="fa fa-star{% if review.rating == 4.5 %}-half-o{% elif review.rating < 5 %}-o {% endif %}" aria-hidden="true"></i>
-								</span>
-							</div>
-						</div>
-					</div> <!-- icontext.// -->
-					<div class="mt-3">
-						<h6>{{review.subject}}</h6>
-						<p>
-							{{review.review}}
-						</p>
-					</div>
-				</article>
-{% endfor %}
-
-
-			</div> <!-- col.// -->
-		</div> <!-- row.// -->
-
-
-	</div> <!-- container .//  -->
+  <div class="panel stack" style="margin-top:28px"><h3>Write a review</h3>
+  {% if not user.is_authenticated %}<p class="muted sm">Please <a class="link b" href="{% url 'login' %}?next={{ request.path|urlencode }}">sign in</a> to post a review. Only customers who bought this piece can review it.</p>
+  {% elif orderproduct %}
+  <form action="{% url 'submit_review' single_product.id %}" method="post" enctype="multipart/form-data" class="stack">{% csrf_token %}
+    <fieldset style="border:0;padding:0"><legend class="b sm" style="margin-bottom:6px">Your rating</legend><div class="rate">{% include 'includes/rate_inputs.html' %}</div></fieldset>
+    <div class="field"><label for="rv-subject">Title</label><input id="rv-subject" name="subject" maxlength="100"></div>
+    <div class="field"><label for="rv-text">Review</label><textarea id="rv-text" name="review" maxlength="500"></textarea></div>
+    <div class="field"><label for="review-photos">Photos <span class="muted">(optional, up to 4, 3 MB each)</span></label><input id="review-photos" type="file" name="images" accept="image/*" multiple></div>
+    <div class="prev" id="review-prev" aria-live="polite"></div>
+    <button class="btn pri" type="submit" style="align-self:flex-start">Post review</button>
+  </form>
+  {% else %}<p class="muted sm">Only customers who bought this piece can review it.</p>{% endif %}</div>
 </section>
-<!-- ========================= SECTION CONTENT END// ========================= -->
+</div>
 
+{% if single_product.stock > 0 %}<div class="sbar" id="sbar" aria-hidden="true"><div class="im">{% if single_product.images %}<img src="{{ single_product.images.url }}" alt="">{% else %}<span class="ph sm-ph">{{ single_product.product_name|first|upper }}</span>{% endif %}</div><div class="sb-t"><b>{{ single_product.product_name }}</b><span class="muted sm">{{ single_product.price|inr }}</span></div><button type="submit" form="addform" class="btn pri" tabindex="-1">Add to cart</button></div>{% endif %}
+{% endwith %}
 {% endblock %}
