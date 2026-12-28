@@ -6,7 +6,7 @@
 <div class="auth panel"><h1 class="t3">Check your email</h1><p class="muted" style="margin:10px 0 18px">We sent a verification link to {{ request.GET.email }}. Open it to activate your account.</p><a class="btn pri" href="{% url 'login' %}">I have verified, sign in</a></div>
 {% else %}
 <div class="auth"><h1>Sign in</h1><p class="muted" style="margin-bottom:22px">Welcome back.</p>
-<form class="panel stack" action="{% url 'login' %}" method="post">{% csrf_token %}
+<form class="panel stack" action="{% url 'login' %}" method="post">{% csrf_token %}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
 <div class="field"><label for="login-email">Email</label><input id="login-email" type="email" name="email" autocomplete="email" required></div><div class="field"><label for="login-password">Password</label><input id="login-password" type="password" name="password" autocomplete="current-password" required></div>
 <a class="link sm" href="{% url 'forgotPassword' %}">Forgot password?</a>
 <button class="btn pri" type="submit">Sign in</button></form>
