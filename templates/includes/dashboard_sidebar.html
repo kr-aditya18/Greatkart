@@ -1,12 +1,7 @@
-<aside class="col-md-3">
-  <!--   SIDEBAR   -->
-  <ul class="list-group">
-    <a class="list-group-item {% if '/accounts/' == request.path %}active{% endif %}" href="{% url 'dashboard' %}"> Dashboard </a>
-    <a class="list-group-item {% if '/my_orders/' in request.path %}active{% endif %}" href="{% url 'my_orders' %}"> My Orders </a>
-    <a class="list-group-item {% if '/edit_profile/' in request.path %}active{% endif %}" href="{% url 'edit_profile' %}"> Edit Profile </a>
-    <a class="list-group-item {% if '/change_password/' in request.path %}active{% endif %}" href="{% url 'change_password' %}"> Change Password </a>
-  </ul>
-  <br>
-  <a class="btn btn-light btn-block" href="{% url 'logout' %}"> <i class="fa fa-power-off"></i> <span class="text">Log out</span> </a>
-  <!--   SIDEBAR .//END   -->
-</aside>
+<aside class="side" aria-label="Account"><div class="me"><div class="av" aria-hidden="true">{{ user.first_name|first|upper }}</div><div><b>{{ user.first_name }} {{ user.last_name }}</b><div class="xs muted">{{ user.email }}</div></div></div>
+<a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}on{% endif %}">Dashboard</a>
+<a href="{% url 'my_orders' %}" class="{% if request.resolver_match.url_name == 'my_orders' or request.resolver_match.url_name == 'order_detail' %}on{% endif %}">My orders</a>
+<a href="{% url 'wishlist' %}">Wishlist</a>
+<a href="{% url 'edit_profile' %}" class="{% if request.resolver_match.url_name == 'edit_profile' %}on{% endif %}">Edit profile</a>
+<a href="{% url 'change_password' %}" class="{% if request.resolver_match.url_name == 'change_password' %}on{% endif %}">Change password</a>
+<a href="{% url 'logout' %}">Log out</a></aside>

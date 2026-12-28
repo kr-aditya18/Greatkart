@@ -1,33 +1,5 @@
-<!-- ========================= FOOTER ========================= -->
-<footer class="section-footer border-top">
-	<div class="container">
-		<section class="footer-bottom border-top row">
-			<div class="col-md-2">
-				<p class="text-muted"> &copy 2026 GreatKart </p>
-			</div>
-			<div class="col-md-8 text-md-center">
-				<span  class="px-2">adityaverma136780@gmail.com</span>
-				<span  class="px-2">+91 1234567891</span>
-				<span  class="px-2">Knowledge Park II, Greater Noida</span>
-			</div>
-			<div class="col-md-2 text-md-right text-muted">
-				<i class="fab fa-lg fa-cc-visa"></i>
-				<i class="fab fa-lg fa-cc-paypal"></i>
-				<i class="fab fa-lg fa-cc-mastercard"></i>
-			</div>
-		</section>
-	</div><!-- //container -->
-</footer>
-<!-- ========================= FOOTER END // ========================= -->
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-<script>
-	$(document).ready(function(){
-		$('.thumb a').click(function(e){
-			e.preventDefault();
-			$('.mainImage img').attr('src', $(this).attr("href"));
-		})
-	})
-</script>
-
-</body>
-</html>
+{% load money %}
+<footer><div class="wrap"><div class="cols"><div><div class="logo" style="margin-bottom:10px">{{ SITE_NAME }}<i></i></div><p style="max-width:34ch;opacity:.85">Men's fashion, from T-shirts to tailoring. Free delivery over {{ FREE_DELIVERY_ABOVE|inr }}, {{ RETURN_WINDOW_DAYS }}-day returns, secure PayPal checkout.</p></div>
+<div><h2>Shop</h2><div class="stack" style="gap:6px"><a href="{% url 'store' %}">All products</a>{% for category in links %}<a href="{{ category.get_url }}">{{ category.category_name }}</a>{% endfor %}</div></div>
+<div><h2>Contact</h2><div class="stack" style="gap:6px"><a href="mailto:adityaverma136780@gmail.com">adityaverma136780@gmail.com</a><span>+91 1234567891</span><span style="opacity:.85">Knowledge Park II, Greater Noida</span></div></div></div>
+<div class="seam"></div><p class="sm" style="opacity:.75">&copy; 2026 {{ SITE_NAME }}</p></div></footer>

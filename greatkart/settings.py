@@ -201,3 +201,5 @@ CURRENCY_SYMBOL = "\u20b9"
 INR_PER_USD = float(os.environ.get("INR_PER_USD", "88"))
 RETURN_WINDOW_DAYS = int(os.environ.get("RETURN_WINDOW_DAYS", "7"))
 FREE_DELIVERY_ABOVE = int(os.environ.get("FREE_DELIVERY_ABOVE", "15000"))
+# Show the "demo store, no real money" bar and PayPal sandbox warning. Set DEMO_MODE=0 when going live.
+DEMO_MODE = os.environ.get("DEMO_MODE", "1") != "0"
