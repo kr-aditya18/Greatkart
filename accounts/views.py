@@ -16,7 +16,38 @@ from django.core.mail import EmailMessage
 
 from carts.views import _cart_id
 from carts.models import Cart, CartItem
-import requests
+import logging
+from django.http import Http404
+from django.conf import settings
+from django.db import transaction
+from django.utils.http import url_has_allowed_host_and_scheme
+
+logger = logging.getLogger(__name__)
+
+
+def _unique_username(email):
+    """Username is unique, so a@x.com and a@y.com must not collide."""
+    base = (email.split('@')[0] or 'user')[:40]
+    name, n = base, 1
+    while Account.objects.filter(username=name).exists():
+        n += 1
+        name = f'{base}{n}'
+    return name
+
+
+def _safe_next(request):
+    """Where to go after login: ?next= (or the form's hidden next), only on this site."""
+    nxt = request.POST.get('next') or request.GET.get('next') or ''
+    if not nxt:
+        ref = request.META.get('HTTP_REFERER', '')
+        try:
+            from urllib.parse import urlparse, parse_qs
+            nxt = (parse_qs(urlparse(ref).query).get('next') or [''])[0]
+        except Exception:
+            nxt = ''
+    if nxt and url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        return nxt
+    return ''
 
 
 def register(request):
@@ -28,44 +59,48 @@ def register(request):
             phone_number = form.cleaned_data['phone_number']
             email = form.cleaned_data['email']
             password = form.cleaned_data['password']
-            username = email.split("@")[0]
-            user = Account.objects.create_user(first_name=first_name, last_name=last_name, email=email, username=username, password=password)
-            user.phone_number = phone_number
-            user.save()
+            need_verify = getattr(settings, 'REQUIRE_EMAIL_VERIFICATION', True)
 
-            # Create a user profile
-            profile = UserProfile()
-            profile.user_id = user.id
-            profile.profile_picture = 'default/default-user.png'
-            profile.save()
+            with transaction.atomic():
+                user = Account.objects.create_user(first_name=first_name, last_name=last_name, email=email,
+                                                   username=_unique_username(email), password=password)
+                user.phone_number = phone_number
+                if not need_verify:
+                    user.is_active = True
+                user.save()
+                UserProfile.objects.create(user=user, profile_picture='default/default-user.png')
+
+            if not need_verify:
+                messages.success(request, 'Your account is ready. Please sign in.')
+                return redirect('login')
 
             # USER ACTIVATION
-            current_site = get_current_site(request)
-            mail_subject = 'Please activate your account'
-            message = render_to_string('accounts/account_verification_email.html', {
-                'user': user,
-                'domain': current_site,
-                'uid': urlsafe_base64_encode(force_bytes(user.pk)),
-                'token': default_token_generator.make_token(user),
-            })
-            to_email = email
-            send_email = EmailMessage(mail_subject, message, to=[to_email])
-            
-            send_email.send()
-            # messages.success(request, 'Thank you for registering with us. We have sent you a verification email to your email address [rathan.kumar@gmail.com]. Please verify it.')
-            return redirect('/accounts/login/?command=verification&email='+email)
+            try:
+                current_site = get_current_site(request)
+                message = render_to_string('accounts/account_verification_email.html', {
+                    'user': user,
+                    'domain': current_site,
+                    'protocol': 'https' if request.is_secure() else 'http',
+                    'uid': urlsafe_base64_encode(force_bytes(user.pk)),
+                    'token': default_token_generator.make_token(user),
+                })
+                EmailMessage('Please activate your account', message, to=[email]).send()
+            except Exception:
+                logger.exception('Could not send the verification email to %s', email)
+                user.delete()  # lets the person try again with the same email
+                messages.error(request, 'We could not send the verification email right now. Please try again in a few minutes.')
+                return redirect('register')
+            from urllib.parse import quote
+            return redirect('/accounts/login/?command=verification&email=' + quote(email))
     else:
         form = RegistrationForm()
-    context = {
-        'form': form,
-    }
-    return render(request, 'accounts/register.html', context)
+    return render(request, 'accounts/register.html', {'form': form})
 
 
 def login(request):
     if request.method == 'POST':
-        email = request.POST['email']
-        password = request.POST['password']
+        email = request.POST.get('email', '').strip()
+        password = request.POST.get('password', '')
 
         user = auth.authenticate(email=email, password=password)
 
@@ -111,20 +146,15 @@ def login(request):
                 pass
             auth.login(request, user)
             messages.success(request, 'You are now logged in.')
-            url = request.META.get('HTTP_REFERER')
-            try:
-                query = requests.utils.urlparse(url).query
-                # next=/cart/checkout/
-                params = dict(x.split('=') for x in query.split('&'))
-                if 'next' in params:
-                    nextPage = params['next']
-                    return redirect(nextPage)
-            except:
-                return redirect('dashboard')
+            return redirect(_safe_next(request) or 'dashboard')
         else:
-            messages.error(request, 'Invalid login credentials')
+            pending = Account.objects.filter(email__iexact=email, is_active=False).first()
+            if pending is not None and pending.check_password(password):
+                messages.error(request, 'Please verify your email first. Check your inbox for the activation link.')
+            else:
+                messages.error(request, 'Invalid login credentials')
             return redirect('login')
-    return render(request, 'accounts/login.html')
+    return render(request, 'accounts/login.html', {'next': request.GET.get('next', '')})
 
 
 @login_required(login_url = 'login')
@@ -156,7 +186,7 @@ def dashboard(request):
     orders = Order.objects.order_by('-created_at').filter(user_id=request.user.id, is_ordered=True)
     orders_count = orders.count()
 
-    userprofile = UserProfile.objects.get(user_id=request.user.id)
+    userprofile, _ = UserProfile.objects.get_or_create(user=request.user, defaults={'profile_picture': 'default/default-user.png'})
     context = {
         'orders_count': orders_count,
         'userprofile': userprofile,
@@ -166,9 +196,9 @@ def dashboard(request):
 
 def forgotPassword(request):
     if request.method == 'POST':
-        email = request.POST['email']
-        if Account.objects.filter(email=email).exists():
-            user = Account.objects.get(email__exact=email)
+        email = request.POST.get('email', '').strip()
+        user = Account.objects.filter(email__iexact=email).first() if email else None
+        if user is not None:
 
             # Reset password email
             current_site = get_current_site(request)
@@ -176,12 +206,17 @@ def forgotPassword(request):
             message = render_to_string('accounts/reset_password_email.html', {
                 'user': user,
                 'domain': current_site,
+                    'protocol': 'https' if request.is_secure() else 'http',
                 'uid': urlsafe_base64_encode(force_bytes(user.pk)),
                 'token': default_token_generator.make_token(user),
             })
             to_email = email
-            send_email = EmailMessage(mail_subject, message, to=[to_email])
-            send_email.send()
+            try:
+                EmailMessage(mail_subject, message, to=[to_email]).send()
+            except Exception:
+                logger.exception('Could not send the reset email to %s', to_email)
+                messages.error(request, 'We could not send the email right now. Please try again in a few minutes.')
+                return redirect('forgotPassword')
 
             messages.success(request, 'Password reset email has been sent to your email address.')
             return redirect('login')
@@ -209,12 +244,18 @@ def resetpassword_validate(request, uidb64, token):
 
 def resetPassword(request):
     if request.method == 'POST':
-        password = request.POST['password']
-        confirm_password = request.POST['confirm_password']
+        password = request.POST.get('password', '')
+        confirm_password = request.POST.get('confirm_password', '')
+        if not password:
+            messages.error(request, 'Please enter a new password.')
+            return redirect('resetPassword')
 
         if password == confirm_password:
             uid = request.session.get('uid')
-            user = Account.objects.get(pk=uid)
+            user = Account.objects.filter(pk=uid).first() if uid else None
+            if user is None:
+                messages.error(request, 'This reset link has expired. Please ask for a new one.')
+                return redirect('forgotPassword')
             user.set_password(password)
             user.save()
             messages.success(request, 'Password reset successful')
@@ -237,7 +278,7 @@ def my_orders(request):
 
 @login_required(login_url='login')
 def edit_profile(request):
-    userprofile = get_object_or_404(UserProfile, user=request.user)
+    userprofile, _ = UserProfile.objects.get_or_create(user=request.user, defaults={'profile_picture': 'default/default-user.png'})
     if request.method == 'POST':
         user_form = UserForm(request.POST, instance=request.user)
         profile_form = UserProfileForm(request.POST, request.FILES, instance=userprofile)
@@ -260,9 +301,9 @@ def edit_profile(request):
 @login_required(login_url='login')
 def change_password(request):
     if request.method == 'POST':
-        current_password = request.POST['current_password']
-        new_password = request.POST['new_password']
-        confirm_password = request.POST['confirm_password']
+        current_password = request.POST.get('current_password', '')
+        new_password = request.POST.get('new_password', '')
+        confirm_password = request.POST.get('confirm_password', '')
 
         user = Account.objects.get(username__exact=request.user.username)
 
@@ -285,8 +326,10 @@ def change_password(request):
 
 @login_required(login_url='login')
 def order_detail(request, order_id):
-    order_detail = OrderProduct.objects.filter(order__order_number=order_id)
-    order = Order.objects.get(order_number=order_id)
+    order = Order.objects.filter(order_number=order_id, user=request.user, is_ordered=True).first()
+    if order is None:
+        raise Http404('Order not found')
+    order_detail = OrderProduct.objects.filter(order=order)
     subtotal = 0
     for i in order_detail:
         subtotal += i.product_price * i.quantity
