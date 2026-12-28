@@ -1,196 +1,37 @@
 {% extends 'base.html' %}
-{% load static %}
-
+{% load money %}
+{% block title %}{% if keyword %}Search: {{ keyword }}{% elif current_category %}{{ current_category.category_name }}{% else %}All products{% endif %} | {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}{% if keyword %}Search results for {{ keyword }} at {{ SITE_NAME }}.{% elif current_category %}{{ current_category.description|default:current_category.category_name }}. Shop {{ current_category.category_name|lower }} at {{ SITE_NAME }}.{% else %}Browse every men's fashion piece at {{ SITE_NAME }}: T-shirts, shirts, polos, jeans, cargos, trousers, hoodies, jackets and blazers.{% endif %}{% endblock %}
+{% block robots %}{% if keyword or filters_active or products.number > 1 %}noindex, follow{% else %}index, follow{% endif %}{% endblock %}
 {% block content %}
-<!-- ========================= SECTION PAGETOP ========================= -->
-<section class="section-pagetop bg">
-<div class="container">
-	{% if 'search' in request.path %}
-		<h2 class="title-page">Search Result</h2>
-	{% else %}
-		<h2 class="title-page">Our Store</h2>
-	{% endif %}
-
-</div> <!-- container //  -->
-</section>
-<!-- ========================= SECTION INTRO END// ========================= -->
-
-<!-- ========================= SECTION CONTENT ========================= -->
-<section class="section-content padding-y">
-<div class="container">
-
-<div class="row">
-	<aside class="col-md-3">
-
-<div class="card">
-	<article class="filter-group">
-		<header class="card-header">
-			<a href="#" data-toggle="collapse" data-target="#collapse_1" aria-expanded="true" class="">
-				<i class="icon-control fa fa-chevron-down"></i>
-				<h6 class="title">Categories</h6>
-			</a>
-		</header>
-		<div class="filter-content collapse show" id="collapse_1" style="">
-			<div class="card-body">
-
-				<ul class="list-menu">
-					<li><a href="{% url 'store' %}">All Products  </a></li>
-					{% for category in links %}
-				<li><a href="{{ category.get_url }}">{{ category.category_name }}  </a></li>
-					{% endfor %}
-				</ul>
-
-			</div> <!-- card-body.// -->
-		</div>
-	</article> <!-- filter-group  .// -->
-	<article class="filter-group">
-		<header class="card-header">
-			<a href="#" data-toggle="collapse" data-target="#collapse_4" aria-expanded="true" class="">
-				<i class="icon-control fa fa-chevron-down"></i>
-				<h6 class="title">Sizes </h6>
-			</a>
-		</header>
-		<div class="filter-content collapse show" id="collapse_4" style="">
-			<div class="card-body">
-			  <label class="checkbox-btn">
-			    <input type="checkbox">
-			    <span class="btn btn-light"> XS </span>
-			  </label>
-
-			  <label class="checkbox-btn">
-			    <input type="checkbox">
-			    <span class="btn btn-light"> SM </span>
-			  </label>
-
-			  <label class="checkbox-btn">
-			    <input type="checkbox">
-			    <span class="btn btn-light"> LG </span>
-			  </label>
-
-			  <label class="checkbox-btn">
-			    <input type="checkbox">
-			    <span class="btn btn-light"> XXL </span>
-			  </label>
-		</div><!-- card-body.// -->
-		</div>
-	</article> <!-- filter-group .// -->
-
-	<article class="filter-group">
-		<header class="card-header">
-			<a href="#" data-toggle="collapse" data-target="#collapse_3" aria-expanded="true" class="">
-				<i class="icon-control fa fa-chevron-down"></i>
-				<h6 class="title">Price range </h6>
-			</a>
-		</header>
-		<div class="filter-content collapse show" id="collapse_3" style="">
-			<div class="card-body">
-
-				<div class="form-row">
-				<div class="form-group col-md-6">
-				  <label>Min</label>
-				  <!-- <input class="form-control" placeholder="$0" type="number"> -->
-				  	<select class="mr-2 form-control">
-						<option value="0">$0</option>
-						<option value="50">$50</option>
-						<option value="100">$100</option>
-						<option value="150">$150</option>
-						<option value="200">$200</option>
-						<option value="500">$500</option>
-						<option value="1000">$1000</option>
-					</select>
-				</div>
-				<div class="form-group text-right col-md-6">
-				  <label>Max</label>
-				  	<select class="mr-2 form-control">
-						<option value="50">$50</option>
-						<option value="100">$100</option>
-						<option value="150">$150</option>
-						<option value="200">$200</option>
-						<option value="500">$500</option>
-						<option value="1000">$1000</option>
-						<option value="2000">$2000+</option>
-					</select>
-				</div>
-				</div> <!-- form-row.// -->
-				<button class="btn btn-block btn-primary">Apply</button>
-			</div><!-- card-body.// -->
-		</div>
-	</article> <!-- filter-group .// -->
-
-</div> <!-- card.// -->
-
-	</aside> <!-- col.// -->
-	<main class="col-md-9">
-
-<header class="border-bottom mb-4 pb-3">
-		<div class="form-inline">
-			<span class="mr-md-auto"><b>{{ product_count }}</b> items found </span>
-
-		</div>
-</header><!-- sect-heading -->
-
-<div class="row">
-	{% if products %}
-	{% for product in products %}
-	<div class="col-md-4">
-		<figure class="card card-product-grid">
-			<div class="img-wrap">
-
-				<a href="{{ product.get_url }}"><img src="{{ product.images.url }}"></a>
-
-			</div> <!-- img-wrap.// -->
-			<figcaption class="info-wrap">
-				<div class="fix-height">
-					<a href="{{ product.get_url }}" class="title">{{ product.product_name }}</a>
-					<div class="price-wrap mt-2">
-						<span class="price">$ {{ product.price }}</span>
-					</div> <!-- price-wrap.// -->
-				</div>
-				<a href="{{ product.get_url }}" class="btn btn-block btn-primary">View Details </a>
-			</figcaption>
-		</figure>
-	</div> <!-- col.// -->
-	{% endfor %}
-	{% else %}
-	<div>
-		<h2>No result found. Please try again.</h2>
-	</div>
-	{% endif %}
-</div> <!-- row end.// -->
-
-
-<nav class="mt-4" aria-label="Page navigation sample">
-	{% if products.has_other_pages %}
-	  <ul class="pagination">
-			{% if products.has_previous %}
-	    <li class="page-item"><a class="page-link" href="?page={{products.previous_page_number}}">Previous</a></li>
-			{% else %}
-			<li class="page-item disabled"><a class="page-link" href="#">Previous</a></li>
-			{% endif %}
-
-			{% for i in products.paginator.page_range %}
-				{% if products.number == i %}
-	    		<li class="page-item active"><a class="page-link" href="#">{{i}}</a></li>
-				{% else %}
-					<li class="page-item"><a class="page-link" href="?page={{i}}">{{i}}</a></li>
-				{% endif %}
-	    {% endfor %}
-
-			{% if products.has_next %}
-	    	<li class="page-item"><a class="page-link" href="?page={{products.next_page_number}}">Next</a></li>
-			{% else %}
-				<li class="page-item disabled"><a class="page-link" href="#">Next</a></li>
-			{% endif %}
-	  </ul>
-	{% endif %}
-</nav>
-
-	</main> <!-- col.// -->
-
+{% url 'search' as search_url %}
+<div class="wrap"><div class="page-h">
+  <nav class="crumb" aria-label="Breadcrumb"><a href="{% url 'home' %}">Home</a> / {% if current_category or keyword %}<a href="{% url 'store' %}">Store</a> / <span>{% if keyword %}Search{% else %}{{ current_category.category_name }}{% endif %}</span>{% else %}<span>Store</span>{% endif %}</nav>
+  <h1>{% if keyword %}Search results{% elif current_category %}{{ current_category.category_name }}{% else %}All products{% endif %}</h1>
+  {% if keyword %}<p class="muted">{{ product_count }} result{{ product_count|pluralize }} for &ldquo;{{ keyword }}&rdquo;</p>{% endif %}
 </div>
-
-</div> <!-- container .//  -->
-</section>
-<!-- ========================= SECTION CONTENT END// ========================= -->
-
+<div class="store">
+  <aside class="filters" aria-label="Filters">
+    <div class="fgroup"><h2>Categories</h2><div class="flist"><a href="{% url 'store' %}"{% if not current_category and not keyword %} class="on" aria-current="page"{% endif %}>All</a>{% for category in links %}<a href="{{ category.get_url }}"{% if current_category.id == category.id %} class="on" aria-current="page"{% endif %}>{{ category.category_name }}</a>{% endfor %}</div></div>
+    <form id="filterform" method="get" action="{% if keyword %}{{ search_url }}{% else %}{{ request.path }}{% endif %}" class="stack" style="gap:22px">
+      {% if keyword %}<input type="hidden" name="keyword" value="{{ keyword }}">{% endif %}
+      <div class="fgroup"><h2>Price</h2><div class="stack" style="gap:10px"><div class="range"><label>Min<span class="field"><input type="number" name="min" min="0" value="{{ min_price }}" placeholder="0" aria-label="Minimum price in rupees"></span></label><label>Max<span class="field"><input type="number" name="max" min="0" value="{{ max_price }}" placeholder="50000" aria-label="Maximum price in rupees"></span></label></div></div></div>
+      {% if size_options %}<div class="fgroup"><h2>Size</h2><div class="chips">{% for size in size_options %}<label><input class="sr" type="checkbox" name="size" value="{{ size }}"{% if size in selected_sizes %} checked{% endif %}><span class="chip">{{ size }}</span></label>{% endfor %}</div></div>{% endif %}
+      <div class="row" style="gap:10px"><button class="btn pri sm" type="submit">Apply filters</button>{% if filters_active %}<a class="link b sm" href="{% if keyword %}{{ search_url }}?keyword={{ keyword|urlencode }}{% else %}{{ request.path }}{% endif %}">Clear filters</a>{% endif %}</div>
+    </form>
+  </aside>
+  <section aria-label="Products">
+    <div class="bar-s"><p class="muted" aria-live="polite"><b style="color:var(--ink)">{{ product_count }}</b> product{{ product_count|pluralize }} found</p>
+      <label class="sortf" for="sort">Sort by <select id="sort" name="sort" form="filterform" data-autosubmit>{% for value, label in sort_options %}<option value="{{ value }}"{% if sort == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label></div>
+    {% if products %}
+    <div class="grid g3" data-wish-grid>{% for product in products %}{% include 'includes/product_card.html' %}{% endfor %}</div>
+    {% if products.paginator.num_pages > 1 %}<nav class="pager" aria-label="Pages">
+      {% if products.has_previous %}<a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ products.previous_page_number }}" rel="prev" aria-label="Previous page">&larr;</a>{% endif %}
+      {% for n in products.paginator.page_range %}{% if n == products.number %}<a class="on" href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ n }}" aria-current="page">{{ n }}</a>{% elif n == 1 or n == products.paginator.num_pages or n > products.number|add:'-3' and n < products.number|add:'3' %}<a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ n }}">{{ n }}</a>{% elif n == products.number|add:'-3' or n == products.number|add:'3' %}<span>&hellip;</span>{% endif %}{% endfor %}
+      {% if products.has_next %}<a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ products.next_page_number }}" rel="next" aria-label="Next page">&rarr;</a>{% endif %}</nav>{% endif %}
+    {% else %}
+    <div class="panel empty"><h2 style="font-size:28px">No products found</h2><p class="muted" style="margin:8px 0 20px">{% if keyword and not filters_active %}Nothing matched &ldquo;{{ keyword }}&rdquo;. Try a different word.{% else %}Try a different word, or clear the filters.{% endif %}</p>{% if filters_active %}<a class="btn" href="{% if keyword %}{{ search_url }}?keyword={{ keyword|urlencode }}{% else %}{{ request.path }}{% endif %}">Clear filters</a> {% endif %}<a class="btn pri" href="{% url 'store' %}">See all products</a></div>
+    {% endif %}
+  </section>
+</div></div>
 {% endblock %}

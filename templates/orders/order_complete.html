@@ -1,117 +1,24 @@
 {% extends 'base.html' %}
-{% load static %}
-
+{% load money %}
+{% block title %}Order {{ order_number }} confirmed | {{ SITE_NAME }}{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
 {% block content %}
-
-
-<div class="container" style="margin-top: 50px;">
-    <center><i class="fas fa-check-circle" style="font-size: 72px;margin-bottom: 20px;color: #28A745;"></i></center>
-    <h2 class="text-center">Payment Successful</h2>
-	<br>
-	<div class="text-center">
-		<a href="{% url 'store' %}" class="btn btn-success">Shop more</a>
-	</div>
-</div>
-
-<div class="container" style="margin: 0 auto;width: 50%;padding: 50px;background: #f1f1f1;margin-top: 50px;margin-bottom: 50px;">
-    <div class="row invoice row-printable">
-        <div class="col-md-12">
-            <!-- col-lg-12 start here -->
-            <div class="panel panel-default plain" id="dash_0">
-                <!-- Start .panel -->
-                <div class="panel-body p30">
-                    <div class="row">
-                        <!-- Start .row -->
-                        <div class="col-lg-6">
-                            <!-- col-lg-6 start here -->
-                            <div class="invoice-logo"><img src="{% static '/images/logo.png' %}" alt="Invoice logo" style="max-height: 40px;"></div>
-                        </div>
-                        <!-- col-lg-6 end here -->
-                        <div class="col-lg-6">
-                            <!-- col-lg-6 start here -->
-                            <div class="invoice-from">
-                                <ul class="list-unstyled text-right">
-                                    <li><strong>Invoiced To</strong></li>
-                                    <li>{{order.full_name}}</li>
-                                    <li>{{order.full_address}}</li>
-                                    <li>{{order.city}}, {{order.state}}</li>
-                                    <li>{{order.country}}</li>
-                                </ul>
-                            </div>
-                        </div>
-                        <!-- col-lg-6 end here -->
-                        <div class="col-lg-12">
-                            <!-- col-lg-12 start here -->
-                            <div class="invoice-details mt25">
-                                <div class="well">
-                                    <ul class="list-unstyled mb0">
-                                        <li><strong>Order</strong> #{{order_number}}</li>
-                                        <li><strong>Transaction ID</strong> {{transID}}</li>
-                                        <li><strong>Order Date:</strong> {{order.created_at}}</li>
-                                        <li><strong>Status:</strong> {{payment.status}}</li>
-                                    </ul>
-                                </div>
-                            </div>
-
-                            <div class="invoice-items">
-                                <div class="table-responsive" style="overflow: hidden; outline: none;" tabindex="0">
-                                    <table class="table table-bordered">
-                                        <thead>
-                                            <tr>
-                                                <th class="per70 text-center">Products</th>
-                                                <th class="per5 text-center">Qty</th>
-                                                <th class="per25 text-center">Total</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                          {% for item in ordered_products %}
-                                            <tr>
-                                                <td>{{item.product.product_name}}
-                                                  <p class="text-muted small">
-                                          					{% if item.variations.all %}
-                                          						{% for i in item.variations.all %}
-                                          							{{ i.variation_category | capfirst }} : {{ i.variation_value | capfirst }} <br>
-                                          						{% endfor %}
-                                          					{% endif %}
-                                          				</p>
-                                                </td>
-                                                <td class="text-center">{{item.quantity}}</td>
-                                                <td class="text-center">${{item.product_price}} USD</td>
-                                            </tr>
-                                          {% endfor %}
-                                        </tbody>
-                                        <tfoot>
-                                            <tr>
-                                                <th colspan="2" class="text-right">Sub Total:</th>
-                                                <th class="text-center">${{subtotal}} USD</th>
-                                            </tr>
-                                            <tr>
-                                                <th colspan="2" class="text-right">Tax:</th>
-                                                <th class="text-center">${{order.tax}} USD</th>
-                                            </tr>
-
-                                            <tr>
-                                                <th colspan="2" class="text-right">Grand Total:</th>
-                                                <th class="text-center">${{order.order_total}} USD</th>
-                                            </tr>
-                                        </tfoot>
-                                    </table>
-                                </div>
-                            </div>
-                            <div class="invoice-footer mt25">
-                                <p class="text-center">Thank you for shopping with us!</p>
-                            </div>
-                        </div>
-                        <!-- col-lg-12 end here -->
-                    </div>
-                    <!-- End .row -->
-                </div>
-            </div>
-            <!-- End .panel -->
-        </div>
-        <!-- col-lg-12 end here -->
-    </div>
-    </div>
-
-
+<div class="wrap"><div class="invoice">
+  <div style="text-align:center"><span class="av" style="margin:0 auto 14px;background:var(--ok);color:#fff" aria-hidden="true">&#10003;</span><h1 class="t3">Payment received</h1><p class="muted">Thank you. We will email you when your order ships.</p></div>
+  {% include 'includes/tracker.html' %}
+  <section class="panel" style="margin-top:22px">
+    <div class="row between"><div><p class="xs muted">Order</p><p class="b">#{{ order_number }}</p></div><div><p class="xs muted">Transaction ID</p><p class="b">{{ transID }}</p></div><div><p class="xs muted">Date</p><p class="b">{{ order.created_at|date:"j M Y" }}</p></div><div><p class="xs muted">Payment</p><p class="b">{{ payment.status }}</p></div></div>
+    <div class="seam"></div>
+    <p class="xs muted">Delivering to</p><p>{{ order.full_name }}, {{ order.full_address }}, {{ order.city }}, {{ order.state }}, {{ order.country }}</p>
+    <div class="seam"></div>
+    {% for item in ordered_products %}<div class="bill"><span>{{ item.product.product_name }}{% if item.variations.all %} <span class="muted sm">({% for i in item.variations.all %}{{ i.variation_value|capfirst }}{% if not forloop.last %}, {% endif %}{% endfor %})</span>{% endif %} &times; {{ item.quantity }}</span><span>{{ item.product_price|inr }}</span></div>{% endfor %}
+    <div class="seam"></div>
+    <div class="bill"><span>Subtotal</span><span>{{ subtotal|inr }}</span></div>
+    {% if order.discount %}<div class="bill disc"><span>Coupon {{ order.coupon_code }}</span><span>-{{ order.discount|inr }}</span></div>{% endif %}
+    <div class="bill"><span>Tax</span><span>{{ order.tax|inr }}</span></div>
+    <div class="bill tot"><span>Total</span><span>{{ order.order_total|inr }}</span></div>
+    {% if payment.amount_usd %}<p class="sm muted" style="margin-top:10px">Charged by PayPal as ${{ payment.amount_usd }} USD.</p>{% endif %}
+  </section>
+  <p style="text-align:center;margin-top:24px"><a class="btn pri" href="{% url 'store' %}">Keep shopping</a> <a class="btn" href="{% url 'my_orders' %}">My orders</a></p>
+</div></div>
 {% endblock %}

@@ -37,6 +37,8 @@ INSTALLED_APPS = [
     "store",
     "carts",
     "orders",
+    "coupons",
+    "staff",
 
     "admin_honeypot",
 ]
@@ -83,6 +85,8 @@ TEMPLATES = [
 
                 "category.context_processors.menu_links",
                 "carts.context_processors.counter",
+                "store.context_processors.wishlist",
+                "greatkart.context_processors.site",
             ],
         },
     },
@@ -185,3 +189,17 @@ DEFAULT_FROM_EMAIL = "vermaadiitya13678@gmail.com"
 
 DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
 SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin-allow-popups"
+
+
+# =========================
+# STORE SETTINGS
+# =========================
+
+SITE_NAME = "GreatKart"
+CURRENCY_SYMBOL = "\u20b9"
+# PayPal does not take Indian rupees, so the PayPal charge is converted to US dollars.
+INR_PER_USD = float(os.environ.get("INR_PER_USD", "88"))
+RETURN_WINDOW_DAYS = int(os.environ.get("RETURN_WINDOW_DAYS", "7"))
+FREE_DELIVERY_ABOVE = int(os.environ.get("FREE_DELIVERY_ABOVE", "15000"))
+# Show the "demo store, no real money" bar and PayPal sandbox warning. Set DEMO_MODE=0 when going live.
+DEMO_MODE = os.environ.get("DEMO_MODE", "1") != "0"

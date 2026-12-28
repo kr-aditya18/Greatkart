@@ -3,11 +3,20 @@ from django.http import HttpResponse, JsonResponse
 from carts.models import CartItem
 from .forms import OrderForm
 import datetime
-from .models import Order, Payment, OrderProduct
+from django.conf import settings
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404
+from django.views.decorators.http import require_POST
+from greatkart.currency import to_usd
+from .models import Order, Payment, OrderProduct, ReturnRequest, refund_amount_for
 import json
 from store.models import Product
 from django.core.mail import EmailMessage
 from django.template.loader import render_to_string
+from django.db.models import F
+from django.contrib import messages
+from coupons.models import Coupon
+from coupons.utils import cart_totals, SESSION_KEY as COUPON_SESSION_KEY
 
 
 def payments(request):
@@ -20,6 +29,7 @@ def payments(request):
         payment_id = body['transID'],
         payment_method = body['payment_method'],
         amount_paid = order.order_total,
+        amount_usd = str(to_usd(order.order_total)),
         status = body['status'],
     )
     payment.save()
@@ -27,6 +37,11 @@ def payments(request):
     order.payment = payment
     order.is_ordered = True
     order.save()
+
+    # Count the coupon use and clear it from the session
+    if order.coupon_code:
+        Coupon.objects.filter(code__iexact=order.coupon_code).update(used_count=F('used_count') + 1)
+    request.session.pop(COUPON_SESSION_KEY, None)
 
     # Move the cart items to Order Product table
     cart_items = CartItem.objects.filter(user=request.user)
@@ -88,8 +103,11 @@ def place_order(request, total=0, quantity=0,):
     for cart_item in cart_items:
         total += (cart_item.product.price * cart_item.quantity)
         quantity += cart_item.quantity
-    tax = (2 * total)/100
-    grand_total = total + tax
+    totals = cart_totals(request, total)
+    tax = totals['tax']
+    grand_total = totals['grand_total']
+    discount = totals['discount']
+    coupon = totals['coupon']
 
     if request.method == 'POST':
         form = OrderForm(request.POST)
@@ -109,6 +127,8 @@ def place_order(request, total=0, quantity=0,):
             data.order_note = form.cleaned_data['order_note']
             data.order_total = grand_total
             data.tax = tax
+            data.discount = discount
+            data.coupon_code = coupon.code if coupon else ''
             data.ip = request.META.get('REMOTE_ADDR')
             data.save()
             # Generate order number
@@ -127,9 +147,14 @@ def place_order(request, total=0, quantity=0,):
                 'cart_items': cart_items,
                 'total': total,
                 'tax': tax,
+                'discount': discount,
+                'coupon': coupon,
                 'grand_total': grand_total,
+                'paypal_amount': str(to_usd(grand_total)),
             }
             return render(request, 'orders/payments.html', context)
+        messages.error(request, 'Please check the details you entered.')
+        return redirect('checkout')
     else:
         return redirect('checkout')
 
@@ -159,3 +184,26 @@ def order_complete(request):
         return render(request, 'orders/order_complete.html', context)
     except (Payment.DoesNotExist, Order.DoesNotExist):
         return redirect('home')
+
+
+@login_required(login_url='login')
+@require_POST
+def request_return(request, orderproduct_id):
+    """A customer asks to return one delivered item, inside the return window."""
+    item = get_object_or_404(OrderProduct, id=orderproduct_id, user=request.user)
+    order = item.order
+    back = redirect('order_detail', order_id=order.order_number)
+    reason = request.POST.get('reason', '').strip()[:200]
+    if not order.can_return():
+        messages.error(request, f'Returns are open for {settings.RETURN_WINDOW_DAYS} days after delivery.')
+        return back
+    if len(reason) < 3:
+        messages.error(request, 'Please tell us why you are returning this item.')
+        return back
+    if ReturnRequest.objects.filter(order_product=item).exclude(status='Rejected').exists():
+        messages.info(request, 'A return for this item is already open.')
+        return back
+    ReturnRequest.objects.create(order=order, order_product=item, user=request.user, reason=reason,
+                                 refund_amount=refund_amount_for(item))
+    messages.success(request, 'Return requested. We will email you the pickup details.')
+    return back

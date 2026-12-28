@@ -3,6 +3,7 @@ from store.models import Product, Variation
 from .models import Cart, CartItem
 from django.core.exceptions import ObjectDoesNotExist
 from django.contrib.auth.decorators import login_required
+from coupons.utils import cart_totals
 
 # Create your views here.
 from django.http import HttpResponse
@@ -162,9 +163,10 @@ def remove_cart_item(request, product_id, cart_item_id):
 
 
 def cart(request, total=0, quantity=0, cart_items=None):
+    totals = {'discount': 0, 'coupon': None, 'discounted_total': 0}
+    tax = 0
+    grand_total = 0
     try:
-        tax = 0
-        grand_total = 0
         if request.user.is_authenticated:
             cart_items = CartItem.objects.filter(user=request.user, is_active=True)
         else:
@@ -173,8 +175,9 @@ def cart(request, total=0, quantity=0, cart_items=None):
         for cart_item in cart_items:
             total += (cart_item.product.price * cart_item.quantity)
             quantity += cart_item.quantity
-        tax = (2 * total)/100
-        grand_total = total + tax
+        totals = cart_totals(request, total)
+        tax = totals['tax']
+        grand_total = totals['grand_total']
     except ObjectDoesNotExist:
         pass #just ignore
 
@@ -184,15 +187,19 @@ def cart(request, total=0, quantity=0, cart_items=None):
         'cart_items': cart_items,
         'tax'       : tax,
         'grand_total': grand_total,
+        'discount': totals['discount'],
+        'coupon': totals['coupon'],
+        'discounted_total': totals['discounted_total'],
     }
     return render(request, 'store/cart.html', context)
 
 
 @login_required(login_url='login')
 def checkout(request, total=0, quantity=0, cart_items=None):
+    totals = {'discount': 0, 'coupon': None, 'discounted_total': 0}
+    tax = 0
+    grand_total = 0
     try:
-        tax = 0
-        grand_total = 0
         if request.user.is_authenticated:
             cart_items = CartItem.objects.filter(user=request.user, is_active=True)
         else:
@@ -201,8 +208,9 @@ def checkout(request, total=0, quantity=0, cart_items=None):
         for cart_item in cart_items:
             total += (cart_item.product.price * cart_item.quantity)
             quantity += cart_item.quantity
-        tax = (2 * total)/100
-        grand_total = total + tax
+        totals = cart_totals(request, total)
+        tax = totals['tax']
+        grand_total = totals['grand_total']
     except ObjectDoesNotExist:
         pass #just ignore
 
@@ -212,5 +220,8 @@ def checkout(request, total=0, quantity=0, cart_items=None):
         'cart_items': cart_items,
         'tax'       : tax,
         'grand_total': grand_total,
+        'discount': totals['discount'],
+        'coupon': totals['coupon'],
+        'discounted_total': totals['discounted_total'],
     }
     return render(request, 'store/checkout.html', context)

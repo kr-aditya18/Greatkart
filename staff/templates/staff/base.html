@@ -1,0 +1,16 @@
+{% load static %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Staff console{% endblock %} · {{ SITE_NAME }}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="{% static 'staff/staff.css' %}"></head><body>
+{% block shell %}
+<div class="adm">
+<nav class="aside" aria-label="Staff"><div class="logo">{{ SITE_NAME }}<i></i></div><small>Staff console</small>
+<a href="{% url 'staff_dashboard' %}" class="{% if active == 'dashboard' %}on{% endif %}">Dashboard</a>
+<a href="{% url 'staff_products' %}" class="{% if active == 'products' %}on{% endif %}">Products</a>
+<a href="{% url 'staff_orders' %}" class="{% if active == 'orders' %}on{% endif %}">Orders and delivery{% if badges.to_pack %}<i>{{ badges.to_pack }}</i>{% endif %}</a>
+<a href="{% url 'staff_returns' %}" class="{% if active == 'returns' %}on{% endif %}">Returns and refunds{% if badges.open_returns %}<i>{{ badges.open_returns }}</i>{% endif %}</a>
+<a href="{% url 'staff_reviews' %}" class="{% if active == 'reviews' %}on{% endif %}">Reviews{% if badges.hidden_reviews %}<i>{{ badges.hidden_reviews }}</i>{% endif %}</a>
+<span class="sp"></span><a href="{% url 'home' %}">View store</a><a href="{% url 'staff_logout' %}">Sign out</a></nav>
+<main class="amain">{% if messages %}<ul class="msgs">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}{% block body %}{% endblock %}</main></div>
+{% endblock %}</body></html>

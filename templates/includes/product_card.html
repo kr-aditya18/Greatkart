@@ -1,0 +1,13 @@
+{% load money %}{% with avg=product.averageReview n=product.countReview %}
+<article class="card-p">
+  <a class="im" href="{{ product.get_url }}" tabindex="-1" aria-hidden="true">
+    {% if product.images %}{% with back=product.productgallery_set.all|first %}
+    <div class="fl{% if back %} has-back{% endif %}"><div class="fc"><img src="{{ product.images.url }}" alt="{{ product.product_name }}" loading="lazy"></div>{% if back %}<div class="fc bk"><img src="{{ back.image.url }}" alt="" loading="lazy"></div>{% endif %}</div>
+    {% endwith %}{% else %}<span class="ph">{{ product.product_name|first|upper }}</span>{% endif %}
+  </a>
+  <span class="ptag" aria-hidden="true"><i></i><b>{{ product.price|inr }}</b></span>
+  {% if product.stock <= 0 %}<span class="pill-out">Out of stock</span>{% endif %}
+  <form method="post" action="{% url 'wishlist_toggle' product.id %}" data-wish>{% csrf_token %}<button type="submit" class="heart{% if product.id in wishlist_ids %} on{% endif %}" aria-pressed="{% if product.id in wishlist_ids %}true{% else %}false{% endif %}" aria-label="Save {{ product.product_name }} to wishlist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-8-4.7-8-10.6A4.4 4.4 0 0 1 12 7.4a4.4 4.4 0 0 1 8 2.5c0 5.9-8 10.6-8 10.6Z"/></svg></button></form>
+  <div class="info"><span class="xs muted">{{ product.category.category_name }}</span><a class="nm" href="{{ product.get_url }}">{{ product.product_name }}</a>
+    <span class="row" style="gap:6px">{% include 'includes/stars.html' with rating=avg %}<span class="xs muted">{{ n }}</span></span><span class="sr">Price {{ product.price|inr }}</span></div>
+</article>{% endwith %}

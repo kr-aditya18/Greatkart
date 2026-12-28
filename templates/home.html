@@ -1,67 +1,29 @@
-
-
 {% extends 'base.html' %}
-{% load static %}
-
+{% load static money %}
+{% block title %}{{ SITE_NAME }} | Men's fashion: T-shirts, shirts, jeans, cargos and tailoring{% endblock %}
+{% block og_title %}{{ SITE_NAME }} | Men's fashion{% endblock %}
 {% block content %}
+<div class="wrap"><section class="hero" aria-labelledby="hero-h">
+  <div><h1 id="hero-h"><span class="hl"><span style="--i:0">Dress like</span></span><span class="hl"><span style="--i:1">you mean it.</span></span></h1>
+    <p class="lead">Menswear from T-shirts to tailoring. Better fabrics, sharper cuts, made to last and delivered across India.</p>
+    <div class="row"><a class="btn pri lg" href="{% url 'store' %}">Shop the store</a>{% with first=links.first %}{% if first %}<a class="btn lg" href="{{ first.get_url }}">See {{ first.category_name|lower }}</a>{% endif %}{% endwith %}</div></div>
+  <div class="denim" id="denim"><svg class="stitch" id="stitch" aria-hidden="true"></svg>
+    {% for product in products|slice:":3" %}<div class="t t{% if forloop.counter == 1 %}3{% elif forloop.counter == 2 %}1{% else %}2{% endif %}">{% if product.images %}<img src="{{ product.images.url }}" alt="{{ product.product_name }}">{% else %}<span class="ph sm-ph">{{ product.product_name|first|upper }}</span>{% endif %}</div>{% endfor %}
+    <button type="button" class="tag" id="tag" aria-label="Hang tag: free delivery over {{ FREE_DELIVERY_ABOVE|inr }}"><span class="str"></span><span class="card"><small>Free delivery</small><b>over {{ FREE_DELIVERY_ABOVE|inr }}</b></span></button></div>
+</section></div>
 
+{% if links %}<div class="mq" aria-hidden="true"><div class="mq-t">{% for n in "1234" %}{% for category in links %}<a class="mq-i" href="{{ category.get_url }}" tabindex="-1"><b>{{ category.category_name }}</b><i class="mq-st"></i></a>{% endfor %}{% endfor %}</div></div>{% endif %}
 
+{% regroup products|dictsort:"category_id" by category as by_cat %}
+{% if by_cat %}<div class="wrap sec"><div class="sec-h"><h2>Shop by category</h2><a class="link b" href="{% url 'store' %}">View everything</a></div>
+  <div class="cats">{% for group in by_cat %}{% with cat=group.grouper first=group.list.0 %}<a class="cat" href="{{ cat.get_url }}"><div class="im">{% if cat.cat_image %}<img src="{{ cat.cat_image.url }}" alt="" loading="lazy">{% elif first.images %}<img src="{{ first.images.url }}" alt="" loading="lazy">{% else %}<span class="ph sm-ph">{{ cat.category_name|first|upper }}</span>{% endif %}</div><b>{{ cat.category_name }}</b></a>{% endwith %}{% endfor %}</div></div>{% endif %}
 
-<!-- ========================= SECTION MAIN ========================= -->
-<section class="section-intro padding-y-sm">
-<div class="container">
+<div class="wrap sec" style="padding-top:8px"><div class="sec-h"><h2>Popular products</h2></div>
+{% if products %}<div class="grid g4">{% for product in products|slice:":8" %}{% include 'includes/product_card.html' %}{% endfor %}</div>
+{% else %}<div class="panel empty"><h3>New pieces are on the way</h3><p class="muted" style="margin-top:8px">The catalogue is being stocked. Check back soon.</p></div>{% endif %}</div>
 
-<div class="intro-banner-wrap">
-	<img src="{% static 'images/banners/cover.jpg' %}" class="img-fluid rounded">
-</div>
-
-</div> <!-- container //  -->
-</section>
-<!-- ========================= SECTION MAIN END// ========================= -->
-
-<!-- ========================= SECTION  ========================= -->
-<section class="section-name padding-y-sm">
-<div class="container">
-
-<header class="section-heading">
-	<a href="{% url 'store' %}" class="btn btn-outline-primary float-right">See all</a>
-	<h3 class="section-title">Popular products</h3>
-</header><!-- sect-heading -->
-
-
-<div class="row">
-	{% for product in products %}
-	<div class="col-md-3">
-		<div class="card card-product-grid">
-			<a href="{{ product.get_url }}" class="img-wrap"> <img src="{{ product.images.url }}"> </a>
-			<figcaption class="info-wrap">
-				<a href="{{ product.get_url }}" class="title">{{ product.product_name }}</a>
-				<div class="price mt-1">$ {{ product.price }}</div> <!-- price-wrap.// -->
-				<div class="rating-star">
-					<span>
-						<i class="fa fa-star{% if product.averageReview < 0.5 %}-o{% elif product.averageReview >= 0.5 and product.averageReview < 1 %}-half-o {% endif %}" aria-hidden="true"></i>
-						<i class="fa fa-star{% if product.averageReview < 1.5 %}-o{% elif product.averageReview >= 1.5 and product.averageReview < 2 %}-half-o {% endif %}" aria-hidden="true"></i>
-						<i class="fa fa-star{% if product.averageReview < 2.5 %}-o{% elif product.averageReview >= 2.5 and product.averageReview < 3 %}-half-o {% endif %}" aria-hidden="true"></i>
-						<i class="fa fa-star{% if product.averageReview < 3.5 %}-o{% elif product.averageReview >= 3.5 and product.averageReview < 4 %}-half-o {% endif %}" aria-hidden="true"></i>
-						<i class="fa fa-star{% if product.averageReview < 4.5 %}-o{% elif product.averageReview >= 4.5 and product.averageReview < 5 %}-half-o {% endif %}" aria-hidden="true"></i>
-						</span>
-				</div>
-			</figcaption>
-		</div>
-	</div> <!-- col.// -->
-	{% endfor %}
-</div> <!-- row.// -->
-
-</div><!-- container // -->
-</section>
-<!-- ========================= SECTION  END// ========================= -->
-
-
-
-
-
-
-</body>
-</html>
-
+<div class="wrap sec"><div class="grid g3 prs">
+  <div class="pr"><svg viewBox="0 0 96 56" aria-hidden="true"><path class="road" d="M4 48H92"/><g class="truck"><rect x="8" y="14" width="40" height="26" rx="4"/><path d="M48 22h18l10 10v8H48Z"/><circle cx="22" cy="42" r="5"/><circle cx="62" cy="42" r="5"/></g></svg><h3>Free delivery over {{ FREE_DELIVERY_ABOVE|inr }}</h3><p class="muted">Orders above the line ship free.</p></div>
+  <div class="pr"><svg viewBox="0 0 96 56" aria-hidden="true"><g class="ret"><path d="M62 18a20 20 0 1 0 4 16"/><path d="M62 8v12H50"/></g></svg><h3>{{ RETURN_WINDOW_DAYS }}-day returns</h3><p class="muted">Wrong size? Ask for a return within {{ RETURN_WINDOW_DAYS }} days of delivery.</p></div>
+  <div class="pr"><svg viewBox="0 0 96 56" aria-hidden="true"><path class="sh" d="M48 6 70 14v14c0 12-9 19-22 23C35 47 26 40 26 28V14Z"/><path class="tk" d="m38 28 7 7 13-14"/></svg><h3>Secure PayPal checkout</h3><p class="muted">You pay through PayPal, so your card details never touch the shop.</p></div></div></div>
 {% endblock %}

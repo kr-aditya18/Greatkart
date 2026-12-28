@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}My wishlist | {{ SITE_NAME }}{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block content %}
+<div class="wrap">
+<div class="page-h"><h1>My wishlist</h1></div>
+{% if items %}
+<div class="grid g4" style="padding-bottom:64px">{% for item in items %}{% include 'includes/product_card.html' with product=item.product %}{% endfor %}</div>
+{% else %}
+<div class="empty panel"><h2>Nothing saved yet</h2><p class="muted">Tap the heart on a product to keep it here.</p><p style="margin-top:18px"><a class="btn pri" href="{% url 'store' %}">Browse the store</a></p></div>
+{% endif %}
+</div>
+{% endblock %}
