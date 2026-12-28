@@ -439,3 +439,10 @@ html.show-loader #loader{display:grid;animation:ldfail .4s 3.2s forwards}
   .coupon{flex-wrap:wrap}.heart{width:36px;height:36px;left:8px;top:8px}
 }
 @media (max-width:420px){.bar{gap:0}.logo{font-size:25px}.icon-btn{width:40px}.burger{margin-left:0}.logo{margin-right:auto}.hide-s{display:none}}
+
+/* form rows used by checkout, profile and auth */
+.g2f,.g3f{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}.g3f{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:640px){.g2f,.g3f{grid-template-columns:1fr}}
+.qty form{display:contents}
+.addr p{margin:0}
+.ptable{width:100%}

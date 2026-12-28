@@ -1,64 +1,13 @@
 {% extends 'base.html' %}
-
-
+{% block title %}Create account | {{ SITE_NAME }}{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
 {% block content %}
-
-<section class="section-content padding-y">
-
-<!-- ============================ COMPONENT REGISTER   ================================= -->
-	<div class="card mx-auto" style="max-width:520px; margin-top:40px;">
-      <article class="card-body">
-    {% include 'includes/alerts.html' %}
-		<header class="mb-4"><h4 class="card-title">Sign up</h4></header>
-		<form action="{% url 'register' %}" method="POST">
-      {% csrf_token %}
-
-
-				<div class="form-row">
-					<div class="col form-group">
-						<label>First name</label>
-					  	{{ form.first_name }}
-					</div> <!-- form-group end.// -->
-					<div class="col form-group">
-						<label>Last name</label>
-					  	{{ form.last_name }}
-					</div> <!-- form-group end.// -->
-				</div> <!-- form-row end.// -->
-
-
-				<div class="form-row">
-					<div class="form-group col-md-6">
-					  <label>Email Address</label>
-					  {{form.email}}
-					</div> <!-- form-group end.// -->
-					<div class="form-group col-md-6">
-					  <label>Phone Number</label>
-					  {{form.phone_number}}
-					</div> <!-- form-group end.// -->
-				</div> <!-- form-row.// -->
-				<div class="form-row">
-					<div class="form-group col-md-6">
-						<label>Create password</label>
-					    {{ form.password }}
-					</div> <!-- form-group end.// -->
-					<div class="form-group col-md-6">
-						<label>Repeat password</label>
-            {{form.confirm_password}}
-					</div> <!-- form-group end.// -->
-				</div>
-			    <div class="form-group">
-			        <button type="submit" class="btn btn-primary btn-block"> Register  </button>
-			    </div> <!-- form-group// -->
-      {{ form.email.errors }}
-      {{ form.non_field_errors }}
-			</form>
-		</article><!-- card-body.// -->
-    </div> <!-- card .// -->
-    <p class="text-center mt-4">Have an account? <a href="{% url 'login' %}">Log In</a></p>
-    <br><br>
-<!-- ============================ COMPONENT REGISTER  END.// ================================= -->
-
-
-</section>
-
+<div class="auth" style="width:min(560px,100% - 40px)"><h1>Create account</h1><p class="muted" style="margin-bottom:22px">Save your wishlist, track orders and check out faster.</p>
+<form class="panel stack" action="{% url 'register' %}" method="post">{% csrf_token %}
+{% if form.non_field_errors %}<p class="ferr">{{ form.non_field_errors }}</p>{% endif %}
+<div class="g2f"><div class="field"><label for="{{ form.first_name.id_for_label }}">First name</label>{{ form.first_name }}{{ form.first_name.errors }}</div><div class="field"><label for="{{ form.last_name.id_for_label }}">Last name</label>{{ form.last_name }}{{ form.last_name.errors }}</div></div>
+<div class="g2f"><div class="field"><label for="{{ form.email.id_for_label }}">Email</label>{{ form.email }}{% if form.email.errors %}<span class="ferr">{{ form.email.errors|striptags }}</span>{% endif %}</div><div class="field"><label for="{{ form.phone_number.id_for_label }}">Phone number</label>{{ form.phone_number }}{{ form.phone_number.errors }}</div></div>
+<div class="g2f"><div class="field"><label for="{{ form.password.id_for_label }}">Password</label>{{ form.password }}{{ form.password.errors }}</div><div class="field"><label for="{{ form.confirm_password.id_for_label }}">Confirm password</label>{{ form.confirm_password }}{{ form.confirm_password.errors }}</div></div>
+<button class="btn pri" type="submit">Create account</button></form>
+<p class="muted" style="text-align:center;margin-top:18px">Have an account? <a class="link" href="{% url 'login' %}">Sign in</a></p></div>
 {% endblock %}

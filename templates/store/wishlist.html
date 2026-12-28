@@ -1,45 +1,13 @@
 {% extends 'base.html' %}
-{% load static %}
-
+{% block title %}My wishlist | {{ SITE_NAME }}{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
 {% block content %}
-<section class="section-pagetop bg">
-<div class="container">
-	<h2 class="title-page">My wishlist</h2>
+<div class="wrap">
+<div class="page-h"><h1>My wishlist</h1></div>
+{% if items %}
+<div class="grid g4" style="padding-bottom:64px">{% for item in items %}{% include 'includes/product_card.html' with product=item.product %}{% endfor %}</div>
+{% else %}
+<div class="empty panel"><h2>Nothing saved yet</h2><p class="muted">Tap the heart on a product to keep it here.</p><p style="margin-top:18px"><a class="btn pri" href="{% url 'store' %}">Browse the store</a></p></div>
+{% endif %}
 </div>
-</section>
-
-<section class="section-content padding-y">
-<div class="container">
-	{% if items %}
-	<div class="row">
-		{% for item in items %}
-		<div class="col-md-3">
-			<figure class="card card-product-grid">
-				<div class="img-wrap">
-					<a href="{{ item.product.get_url }}"><img src="{{ item.product.images.url }}" alt="{{ item.product.product_name }}"></a>
-				</div>
-				<figcaption class="info-wrap">
-					<div class="fix-height">
-						<a href="{{ item.product.get_url }}" class="title">{{ item.product.product_name }}</a>
-						<div class="price-wrap mt-2"><span class="price">{{ item.product.price }}</span></div>
-					</div>
-					<a href="{{ item.product.get_url }}" class="btn btn-block btn-primary">View details</a>
-					<form method="post" action="{% url 'wishlist_toggle' item.product.id %}" class="mt-2">
-						{% csrf_token %}
-						<button class="btn btn-block btn-light" type="submit">Remove</button>
-					</form>
-				</figcaption>
-			</figure>
-		</div>
-		{% endfor %}
-	</div>
-	{% else %}
-	<div class="text-center">
-		<h4>Your wishlist is empty</h4>
-		<p>Tap the heart on a product to save it here.</p>
-		<a href="{% url 'store' %}" class="btn btn-primary">Go to the store</a>
-	</div>
-	{% endif %}
-</div>
-</section>
 {% endblock %}
