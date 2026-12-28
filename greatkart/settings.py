@@ -174,11 +174,20 @@ MESSAGE_TAGS = {
 # =========================
 
 BREVO_API_KEY = config("BREVO_API_KEY", default="")
+# Gmail SMTP works on free PythonAnywhere. Set both to use it (uses a Gmail "app password", not your login password).
+EMAIL_HOST_USER = config("EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD", default="")
 
-if BREVO_API_KEY:
+if EMAIL_HOST_USER and EMAIL_HOST_PASSWORD:
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    EMAIL_HOST = "smtp.gmail.com"
+    EMAIL_PORT = 587
+    EMAIL_USE_TLS = True
+    EMAIL_TIMEOUT = 15
+elif BREVO_API_KEY:
     EMAIL_BACKEND = "anymail.backends.brevo.EmailBackend"
 else:
-    # No key set: print emails in the server log instead of crashing (fine for local work).
+    # No email set up: emails are only printed in the server log, NOT sent.
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 ANYMAIL = {
@@ -187,7 +196,7 @@ ANYMAIL = {
 }
 
 # Must be a sender you have verified in Brevo (Senders, Domains and Dedicated IPs).
-DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="vermaadiitya13678@gmail.com")
+DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default=EMAIL_HOST_USER or "vermaadiitya13678@gmail.com")
 
 
 

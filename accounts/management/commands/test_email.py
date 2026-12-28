@@ -11,9 +11,9 @@ class Command(BaseCommand):
 
     def handle(self, *args, to, **options):
         backend = settings.EMAIL_BACKEND.rsplit('.', 2)[-2]
-        self.stdout.write(f'Backend: {backend}   From: {settings.DEFAULT_FROM_EMAIL}   Key set: {bool(getattr(settings, "BREVO_API_KEY", ""))}')
-        if not getattr(settings, 'BREVO_API_KEY', ''):
-            self.stdout.write(self.style.WARNING('BREVO_API_KEY is empty, so emails only print here and are not sent.'))
+        self.stdout.write(f'Backend: {backend}   From: {settings.DEFAULT_FROM_EMAIL}')
+        if 'console' in settings.EMAIL_BACKEND:
+            self.stdout.write(self.style.WARNING('No email service is set up (no BREVO_API_KEY and no Gmail details), so emails only print in the log and are NOT sent.'))
         try:
             send_mail('GreatKart test email', 'If you can read this, email works.', settings.DEFAULT_FROM_EMAIL, [to], fail_silently=False)
         except Exception as exc:
