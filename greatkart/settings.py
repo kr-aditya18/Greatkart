@@ -173,13 +173,21 @@ MESSAGE_TAGS = {
 # EMAIL — BREVO 
 # =========================
 
-EMAIL_BACKEND = "anymail.backends.brevo.EmailBackend"
+BREVO_API_KEY = config("BREVO_API_KEY", default="")
+
+if BREVO_API_KEY:
+    EMAIL_BACKEND = "anymail.backends.brevo.EmailBackend"
+else:
+    # No key set: print emails in the server log instead of crashing (fine for local work).
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 ANYMAIL = {
-    "BREVO_API_KEY": config("BREVO_API_KEY"),
+    "BREVO_API_KEY": BREVO_API_KEY,
+    "REQUESTS_TIMEOUT": (5, 15),  # never let a slow email service hang the register page
 }
 
-DEFAULT_FROM_EMAIL = "vermaadiitya13678@gmail.com"
+# Must be a sender you have verified in Brevo (Senders, Domains and Dedicated IPs).
+DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="vermaadiitya13678@gmail.com")
 
 
 
