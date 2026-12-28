@@ -133,3 +133,22 @@ class OrderDetailAccessTests(TestCase):
         self.assertEqual(self.client.get(reverse('order_detail', args=[order.order_number])).status_code, 404)
         self.client.force_login(owner)
         self.assertEqual(self.client.get(reverse('order_detail', args=[order.order_number])).status_code, 200)
+
+
+class EmailSetupTests(TestCase):
+    def test_test_email_command_sends(self):
+        from django.core.management import call_command
+        call_command('test_email', 'me@example.com', stdout=mock.MagicMock())
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_test_email_command_reports_failure(self):
+        from django.core.management import call_command
+        from django.core.management.base import CommandError
+        with mock.patch('accounts.management.commands.test_email.send_mail', side_effect=RuntimeError('401 Unauthorized')):
+            with self.assertRaises(CommandError) as cm:
+                call_command('test_email', 'me@example.com', stdout=mock.MagicMock())
+        self.assertIn('API key', str(cm.exception))
+
+    def test_activation_link_uses_http_scheme_of_request(self):
+        self.client.post(reverse('register'), REG)
+        self.assertIn('http://testserver/accounts/activate/', mail.outbox[0].body)
