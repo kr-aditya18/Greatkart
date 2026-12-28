@@ -13,7 +13,7 @@
       {% if order.order_note %}<p style="margin-top:10px"><b>Note:</b> {{ order.order_note }}</p>{% endif %}
     </section>
     <section class="panel"><h2>Items</h2>
-      {% for cart_item in cart_items %}<div class="line sm-l"><span class="im">{% if cart_item.product.images %}<img src="{{ cart_item.product.images.url }}" alt="" loading="lazy">{% else %}<span class="ph">{{ cart_item.product.product_name|first|upper }}</span>{% endif %}</span><div><a class="nm b" href="{{ cart_item.product.get_url }}">{{ cart_item.product.product_name }}</a><p class="sm muted">{% for item in cart_item.variations.all %}{{ item.variation_category|capfirst }}: {{ item.variation_value|capfirst }}{% if not forloop.last %}, {% endif %}{% endfor %} &middot; Qty {{ cart_item.quantity }}</p></div><b>{{ cart_item.sub_total|inr }}</b></div>{% endfor %}
+      {% for cart_item in cart_items %}<div class="line sm-l"><span class="im">{% if cart_item.product.images %}<img src="{{ cart_item.product.images.url }}" alt="" loading="lazy">{% else %}<span class="ph">{{ cart_item.product.product_name|first|upper }}</span>{% endif %}</span><div><a class="nm b" href="{{ cart_item.product.get_url }}">{{ cart_item.product.product_name }}</a><p class="sm muted">{% for item in cart_item.variations.all %}{{ item.variation_category|capfirst }}: {{ item.variation_value|capfirst }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if cart_item.variations.all %} &middot; {% endif %}Qty {{ cart_item.quantity }}</p></div><b>{{ cart_item.sub_total|inr }}</b></div>{% endfor %}
     </section>
   </div>
   <aside class="panel sticky" aria-label="Payment">
