@@ -152,3 +152,33 @@ class EmailSetupTests(TestCase):
     def test_activation_link_uses_http_scheme_of_request(self):
         self.client.post(reverse('register'), REG)
         self.assertIn('http://testserver/accounts/activate/', mail.outbox[0].body)
+
+
+class AdminAccessTests(TestCase):
+    def test_make_admin_then_sign_in_to_django_admin_and_staff_console(self):
+        from django.core.management import call_command
+        with mock.patch('accounts.management.commands.make_admin.getpass', return_value='Secret12345'):
+            call_command('make_admin', 'boss@example.com', stdout=mock.MagicMock())
+        r = self.client.post('/securelogin/login/?next=/securelogin/', {'username': 'boss@example.com', 'password': 'Secret12345'})
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(self.client.get('/securelogin/').status_code, 200)
+        self.client.logout()
+        r = self.client.post(reverse('staff_login'), {'email': 'boss@example.com', 'password': 'Secret12345'})
+        self.assertEqual(r.status_code, 302)
+
+    def test_make_admin_repairs_flags_and_keeps_password(self):
+        from django.core.management import call_command
+        u = Account.objects.create_user(first_name='A', last_name='B', username='old', email='old@example.com', password='Keep12345')
+        call_command('make_admin', 'old@example.com', '--keep-password', stdout=mock.MagicMock())
+        u.refresh_from_db()
+        self.assertTrue(u.is_active and u.is_staff and u.is_admin and u.is_superadmin)
+        self.assertTrue(u.check_password('Keep12345'))
+
+    def test_gmail_settings_pick_smtp_backend(self):
+        import importlib, os
+        from greatkart import settings as st
+        with mock.patch.dict(os.environ, {'EMAIL_HOST_USER': 'me@gmail.com', 'EMAIL_HOST_PASSWORD': 'apppass'}):
+            importlib.reload(st)
+            self.assertIn('smtp', st.EMAIL_BACKEND)
+            self.assertEqual(st.DEFAULT_FROM_EMAIL, 'me@gmail.com')
+        importlib.reload(st)

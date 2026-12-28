@@ -174,11 +174,20 @@ MESSAGE_TAGS = {
 # =========================
 
 BREVO_API_KEY = config("BREVO_API_KEY", default="")
+# Gmail SMTP works on free PythonAnywhere. Set both to use it (uses a Gmail "app password", not your login password).
+EMAIL_HOST_USER = config("EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD", default="")
 
-if BREVO_API_KEY:
+if EMAIL_HOST_USER and EMAIL_HOST_PASSWORD:
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    EMAIL_HOST = "smtp.gmail.com"
+    EMAIL_PORT = 587
+    EMAIL_USE_TLS = True
+    EMAIL_TIMEOUT = 15
+elif BREVO_API_KEY:
     EMAIL_BACKEND = "anymail.backends.brevo.EmailBackend"
 else:
-    # No key set: print emails in the server log instead of crashing (fine for local work).
+    # No email set up: emails are only printed in the server log, NOT sent.
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 ANYMAIL = {
@@ -187,7 +196,7 @@ ANYMAIL = {
 }
 
 # Must be a sender you have verified in Brevo (Senders, Domains and Dedicated IPs).
-DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="vermaadiitya13678@gmail.com")
+DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default=EMAIL_HOST_USER or "vermaadiitya13678@gmail.com")
 
 
 
@@ -209,8 +218,3 @@ CURRENCY_SYMBOL = "\u20b9"
 INR_PER_USD = float(os.environ.get("INR_PER_USD", "88"))
 RETURN_WINDOW_DAYS = int(os.environ.get("RETURN_WINDOW_DAYS", "7"))
 FREE_DELIVERY_ABOVE = int(os.environ.get("FREE_DELIVERY_ABOVE", "15000"))
-# Show the "demo store, no real money" bar and PayPal sandbox warning. Set DEMO_MODE=0 when going live.
-DEMO_MODE = os.environ.get("DEMO_MODE", "1") != "0"
-
-# Set REQUIRE_EMAIL_VERIFICATION=0 if your host cannot send email (accounts are then active at once).
-REQUIRE_EMAIL_VERIFICATION = os.environ.get("REQUIRE_EMAIL_VERIFICATION", "1") != "0"
