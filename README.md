@@ -1,52 +1,140 @@
+<p align="center"><img src="./docs/readme-banner.svg" alt="GreatKart: men's fashion store" width="100%"></p>
 
-# About The Project
-GreatKart is an eCommerce application built with Python Django Framework. Some of the features of this project includes custom user model, categories and products, Carts, Incrementing, Decrementing and removing car items, Unlimited Product image gallery, Orders, Payments, after-order functionalities such as reduce the quantify of sold products, send the order received email, clearing the cart, Order completion page as well as generating an invoice for the order. Also we have a Review and Rating system with the interactive rating stars that even allows you to rate a half-star rating. My account functionalities for the customer who can easily edit his profile, profile pictures, change his account password, and also manage his orders and much more. Finally hosted this application on AWS Elastic Beanstalk [Check Demo](https://shopify.pythonanywhere.com/)
+# GreatKart
 
+A men's fashion online store built with Django. Customers can browse, save favourites, pay with PayPal and track their orders. Staff manage products, delivery, returns and reviews from their own console.
+
+**Live demo:** [shopify.pythonanywhere.com](https://shopify.pythonanywhere.com/)
+**Author:** [Aditya Verma](https://github.com/kr-aditya18)
+
+> **Demo store.** No real money is taken. Payments run on a PayPal test account.
 
 <img width="1898" height="867" alt="image" src="https://github.com/user-attachments/assets/d14221a3-a291-4e2d-bbe3-b2a21b9fcefc" />
 
+## What you can do
 
-# Setup Instructions
+**Customers**
+- Browse by category, filter by price and size, sort the list
+- Save products to a wishlist
+- Add to cart, use a coupon code, pay with PayPal
+- Follow an order from Placed to Delivered, with a tracking number
+- Ask for a return within 7 days of delivery
+- Leave a star rating and a review with photos (only people who bought the item)
 
-1. Clone the repository `git clone https://github.com/kr-aditya18/Greatkart.git`
-2. Navigrate to the working directory `cd greatkart`
-3. Open the project from the code editor `code .` or `atom .`
-4. Create virtual environment `python -m venv env`
-5. Activate the virtual environment `source env/Scripts/activate`
-6. Install required packages to run the project `pip install -r requirements.txt`
-7. Rename _.env-sample_ to _.env_
-8. Fill up the environment variables:
-    _Generate your own Secret key using this tool [https://djecrety.ir/](https://djecrety.ir/), copy and paste the secret key in the SECRET_KEY field._
+**Staff** (at `/staff/`)
+- Dashboard with sales and low-stock items
+- Add, edit and remove products, with several photos each
+- Move orders forward: Packed, Shipped, Out for delivery, Delivered
+- Handle returns and refunds in one place
+- Hide, show or delete reviews
 
-    _Your configuration should look something like this:_
-    ```sh
-    SECRET_KEY=47d)n05#ei0rg4#)*@fuhc%$5+0n(t%jgxg$)!1pkegsi*l4c%
-    DEBUG=True
-    EMAIL_HOST=smtp.gmail.com
-    EMAIL_PORT=587
-    EMAIL_HOST_USER=youremailaddress@gmail.com
-    EMAIL_HOST_PASSWORD=yourStrongPassword
-    EMAIL_USE_TLS=True
-    ```
-    _Note: If you are using gmail account, make sure to [use app password](https://support.google.com/accounts/answer/185833)_
-9. Create database tables
-    ```sh
-    python manage.py migrate
-    ```
-10. Create a super user
-    ```sh
-    python manage.py createsuperuser
-    ```
-    _GitBash users may have to run this to create a super user - `winpty python manage.py createsuperuser`_
-11. Run server
-    ```sh
-    python manage.py runserver
-    ```
-12. Login to admin panel - (`http://127.0.0.1:8000/securelogin/`)
-13. Add categories, products, add variations, register user, login, place orders and EXPLORE SO MANY FEATURES
+**Good to know**
+- Prices are in rupees. PayPal cannot charge in rupees, so the amount is converted to US dollars at checkout. The payment page shows the exact conversion.
+- The light and dark look follows your device setting.
 
+## Run it on your computer
 
-[Check Live Demo](https://shopify.pythonanywhere.com/)
+**You need:** [Python 3.10 or newer](https://www.python.org/downloads/) and [Git](https://git-scm.com/downloads). No database setup is needed.
 
-##
-Made with ❤️ and Python
+### Step 1. Get the code
+
+```bash
+git clone https://github.com/kr-aditya18/Greatkart.git
+cd Greatkart
+```
+
+### Step 2. Make a private Python space
+
+```bash
+python -m venv env
+```
+
+Now turn it on:
+
+- Windows (Command Prompt or PowerShell): `env\Scripts\activate`
+- Windows (Git Bash), Mac or Linux: `source env/bin/activate` (Git Bash: `source env/Scripts/activate`)
+
+You should see `(env)` at the start of the line.
+
+### Step 3. Install the packages
+
+```bash
+pip install -r requirements.txt
+```
+
+### Step 4. Set up the database
+
+```bash
+python manage.py migrate
+```
+
+> **Tip:** the project includes a small sample database file, `db.sqlite3`. Running this changes that file, so Git will show it as modified. Do not commit it.
+
+### Step 5. Add the products
+
+```bash
+python manage.py seed_catalog
+```
+
+This adds 27 products in 9 categories and downloads their photos, so it needs internet and takes a minute. If photos fail to download, run `python manage.py seed_catalog --no-images` instead. You can add photos later in the staff console.
+
+### Step 6. Make your admin account
+
+```bash
+python manage.py make_admin you@example.com
+```
+
+Type a password when asked. It stays hidden while you type.
+
+### Step 7. Start the store
+
+```bash
+python manage.py runserver
+```
+
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000).
+
+### Where to go
+
+| What | Address |
+|---|---|
+| The store | `http://127.0.0.1:8000/` |
+| Staff console (products, orders, returns) | `http://127.0.0.1:8000/staff/login/` |
+| Django admin (coupons and raw data) | `http://127.0.0.1:8000/securelogin/` |
+
+Sign in to both with the email and password from Step 6. The address `/admin/` is a decoy page on purpose.
+
+### Trying checkout
+
+Payment uses PayPal's test mode. Use a PayPal **sandbox** test buyer from [developer.paypal.com](https://developer.paypal.com). A real PayPal account will not work and no real money moves.
+
+<details>
+<summary><b>Something not working?</b></summary>
+
+- **`python` is not found:** try `python3`, or install Python and tick "Add to PATH".
+- **The activation email never arrives:** by default, emails are printed in the terminal window where the server runs, not sent. Copy the activation link from there into your browser. Or skip email for new accounts: set `REQUIRE_EMAIL_VERIFICATION=0` before starting (Mac or Linux: `export REQUIRE_EMAIL_VERIFICATION=0`, Windows PowerShell: `$env:REQUIRE_EMAIL_VERIFICATION="0"`).
+- **I want real emails:** set `BREVO_API_KEY` and `DEFAULT_FROM_EMAIL` (a sender you verified in Brevo) in a `.env` file. Or use Gmail by setting `EMAIL_HOST_USER` and `EMAIL_HOST_PASSWORD` (a Gmail app password). Check it works with `python manage.py test_email you@example.com`.
+- **Check everything is fine:** run `python manage.py test`.
+</details>
+
+<details>
+<summary><b>Settings you can change</b></summary>
+
+Set these as environment variables.
+
+| Name | What it does | Default |
+|---|---|---|
+| `INR_PER_USD` | Rupees per US dollar used for PayPal | 88 |
+| `RETURN_WINDOW_DAYS` | Days a customer can ask for a return | 7 |
+| `FREE_DELIVERY_ABOVE` | Order value (in rupees) for the free delivery message | 15000 |
+| `DEMO_MODE` | Show the "no real money" bar. Use `0` to hide it | on |
+| `REQUIRE_EMAIL_VERIFICATION` | Use `0` to activate new accounts without email | on |
+</details>
+
+## Tech
+
+Django 5, SQLite (PostgreSQL if you set `DB_NAME`), custom CSS, PayPal checkout, Brevo or Gmail for email.
+
+---
+
+Made by [Aditya Verma](https://github.com/kr-aditya18)
