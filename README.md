@@ -9,8 +9,6 @@ A men's fashion online store built with Django. Customers can browse, save favou
 
 > **Demo store.** No real money is taken. Payments run on a PayPal test account.
 
-<img width="1898" height="867" alt="image" src="https://github.com/user-attachments/assets/d14221a3-a291-4e2d-bbe3-b2a21b9fcefc" />
-
 ## What you can do
 
 **Customers**
